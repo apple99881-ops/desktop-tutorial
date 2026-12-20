@@ -376,12 +376,11 @@ const IPOCalc = (function(){
   const propMin = (R,weak) => weak?R.subscribe.prop_min_weak:R.subscribe.prop_min_normal;
   const tier = (R,s,weak) => s>=propMin(R,weak)?'prop':s>=R.subscribe.min_score?'eq':'pass';
   const took = (R,s) => s!=null && s>=R.subscribe.min_score;
-  const trailPct = (R,weak) => Math.round((weak?R.sell.trail_weak:R.sell.trail_normal)*100);
   // 마통 손익분기 수익률: 이자율 i(증거금 대비 일할)와 매도세 t 를 넘겨야 이익. r - (1+r)t > i  ⇔  r > (i+t)/(1-t)
   const breakeven = (i,t) => (i+t)/(1-t);
   // 1주당 비용 후 손익(원): 공모가 off, 수익률 r, 매도세 t
   const netPerShare = (off,r,t) => off*r - off*(1+r)*t;
-  return {step,scoreParts,sum,propMin,tier,took,trailPct,breakeven,netPerShare};
+  return {step,scoreParts,sum,propMin,tier,took,breakeven,netPerShare};
 })();
 if(typeof module!=='undefined') module.exports=IPOCalc;
 </script>
@@ -416,7 +415,7 @@ const save = () => { try{ localStorage.setItem('ipoBoard2',JSON.stringify(S)); }
 
 // ---------- 채점 · 결론 ----------
 const bucketOf = s => s>=9?0:s>=8?1:s>=6?2:s>=5?3:4;
-const PROP_MIN = C.propMin(R,weak), TRW = C.trailPct(R,true), TRN = C.trailPct(R,false);
+const PROP_MIN = C.propMin(R,weak);
 const scoreParts = (it,c,l,o) => C.scoreParts(R,it,c,l,o,M.hot5);
 const sumParts = C.sum;
 function peerOf(it){
@@ -503,11 +502,8 @@ function groupOf(it){
 }
 const dlab = d => { const n=dd(d); return n===0?'오늘':n===1?'내일':n>0?'D-'+n:''; };
 function sellSteps(it){
-  const o=`<b>${won(it.offer)}원</b>`;
-  if(C.took(R,it.score)) return weak
-    ? [`<b>08:30</b> 받은 주식의 절반을 동시호가 매도로 주문`,`<b>08:50</b> 예상체결가가 공모가 ${o} 이하면 나머지도 전부 동시호가로`,`<b>09:00~</b> 남은 절반은 고점에서 ${TRW}% 밀리면 매도`,`<b>${DL}</b> 남은 주식이 있으면 전부 정리`]
-    : [`<b>08:50</b> 예상체결가가 공모가 ${o} 이하면 전량 동시호가 매도`,`<b>09:00~</b> 고점에서 ${TRN}% 밀리면 전량 매도`,`<b>${DL}</b> 남은 주식이 있으면 전부 정리`];
-  return [`<b>08:30~09:00</b> 동시호가에 전량 매도 주문`,`예상체결가보다 2~3호가 낮게 내면 시초가에 체결됩니다`];
+  // 규칙: 전량 동시호가(rules.json sell.mode=open_all, T004)
+  return [`<b>08:30~09:00</b> 받은 주식 전량을 동시호가 매도로 주문`,`예상체결가보다 2~3호가 낮게 내도 시초가 하나로 체결됩니다`,`<b>${DL}</b> 미체결분이 있으면 전부 정리`];
 }
 function heldRow(it,pe,prefix){
   const held=+S.held[it.no]||0, r=pe?pe.open_med:null;
@@ -578,7 +574,7 @@ function renderToday(){
   const sellT=G.filter(x=>x.g==='sell'&&x.ph==='listing'), subT=G.filter(x=>x.g==='sub'&&x.ph==='open');
   const waitT=G.filter(x=>x.g==='wait'&&(x.ph==='open'||(x.it.sub_start&&dd(D(x.it.sub_start))<=1)));
   let h='';
-  if(sellT.length) h+=`<div class="blk k-sell"><div class="blkh"><h2>오늘 팔기</h2><span class="cnt">${sellT.length}</span><span class="hint">09:30 전에 끝냅니다</span></div>${sellT.map(x=>heroCard(x.it,x.i,'sell','T')).join('')}</div>`;
+  if(sellT.length) h+=`<div class="blk k-sell"><div class="blkh"><h2>오늘 팔기</h2><span class="cnt">${sellT.length}</span><span class="hint">장전 동시호가로 끝냅니다</span></div>${sellT.map(x=>heroCard(x.it,x.i,'sell','T')).join('')}</div>`;
   if(subT.length) h+=`<div class="blk k-sub"><div class="blkh"><h2>오늘 청약</h2><span class="cnt">${subT.length}</span><span class="hint">마감일 16시 전</span></div>${subT.map(x=>heroCard(x.it,x.i,'sub','T')).join('')}</div>`;
   if(!sellT.length&&!subT.length){
     const nx=weekEvents(60).find(e=>e.k==='sell'||e.k==='sub');
@@ -618,7 +614,7 @@ function renderRules(){
   $('#rules').innerHTML = [
     [`${MIN}점 이상만 청약한다`,`5점 이하는 ${weak?'지금 같은 ':''}약세장(코스닥 120일선 아래이고 60일 하락, 또는 20일 −10% 이하)에서 첫날 종가 손실이 ${pctp(lowL.v)}였습니다 (현행 제도 ${lowL.n}건). 6점 이상은 같은 약세장에서 시초가 승률 ${pctp(hiW.v)}입니다 (${hiW.n}건).`],
     [`${MIN}~${PROP_MIN-1}점은 ${R.subscribe.eq_shares}주만, ${PROP_MIN}점 이상만 큰돈을 넣는다`,`계좌가 하나라 균등 몫은 10주만 넣어도 같습니다. 비례에 마통을 쓰는 건 나쁜 경우(하위 10%) 수익으로도 이자를 넘길 때뿐입니다. 종목 카드가 자동으로 계산합니다.`],
-    [`상장일 09:30 전에 전부 판다`,`예상 시초가가 공모가 이하면 동시호가에 전량. 아니면 ${weak?`절반은 동시호가, 절반은 고점에서 ${TRW}% 밀리면`:`고점에서 ${TRN}% 밀리면`} 매도. 종가까지 들고 가면 평균 수익이 ${pct(B.pb_table.find(r=>r.name.startsWith('동시호가')).mean)}에서 ${pct(B.pb_table.find(r=>r.name.startsWith('종가')).mean)}로 줄었습니다.`]
+    [`상장일 시초가에 전부 판다`,`장전 동시호가에 전량을 내서 시초가 하나로 팝니다. 장중 추적 매도는 체결이 불리하게 되면 이점이 사라져 쓰지 않습니다. 종가까지 들고 가면 평균 수익이 ${pct(B.pb_table.find(r=>r.name.startsWith('동시호가')).mean)}에서 ${pct(B.pb_table.find(r=>r.name.startsWith('종가')).mean)}로 줄었습니다.`]
   ].map(([b,x])=>`<li><div><b>${b}</b><span>${x}</span></div></li>`).join('');
   $('#kpis').innerHTML = [
     [pctp(st.win,1),`승률 · ${st.n}건 중 손실 ${st.loss_n}건`],
@@ -753,7 +749,7 @@ function renderStatic(){
   $('#pbTimeline').innerHTML=B.timeline.map(([t,s])=>`<li><b>${esc(t)}</b><span>${esc(s)}</span></li>`).join('');
   const ht=B.playbook.high_time; $('#hiSub').textContent=`분봉 ${B.intra_n}건. ${pctp(ht[0][1])}가 개장 후 첫 2분에 나왔습니다.`;
   bars('#pbHigh',ht,v=>pctp(v));
-  const use = n => n.startsWith('동시호가')||(weak?n.startsWith('절반'):n.includes('−3%'));
+  const use = n => n.startsWith('동시호가');
   $('#pbTable').innerHTML=`<tr><th>방법</th><th>평균</th><th>중앙값</th><th>승률</th><th>나쁜 경우</th></tr>`+B.pb_table.map(r=>`<tr class="${use(r.name)?'em':''}"><td>${esc(r.name)}</td><td class="n">${pct(r.mean)}</td><td class="n">${pct(r.median)}</td><td class="n">${pctp(r.win)}</td><td class="n ${cls(r.p10)}">${pct(r.p10,1)}</td></tr>`).join('');
   const IB=B.intra_b, cols=[['open','동시호가'],['half','절반+−5%'],['trail3','−3% 추적'],['close','종가 보유']];
   $('#intraTbl').innerHTML=`<tr><th>점수대</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>`+['8+','6-7','≤5'].map(k=>`<tr><td>${k}점 <span class="mute tiny">${IB[k].n}건</span></td>${cols.map(([c])=>`<td class="n">${pct(IB[k][c].mean)} / ${pctp(IB[k][c].win)}</td>`).join('')}</tr>`).join('');

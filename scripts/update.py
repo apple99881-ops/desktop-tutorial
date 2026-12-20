@@ -591,8 +591,7 @@ def write_board_json(data, today):
                "최근_첫날종가_공모가_아래": f"{m['recent_below_offer_close']}/{m['recent_n']}건"},
         "전략": {"청약": f"{mn}점 이상만. {mn}~{sub['prop_min_normal'] - 1}점은 균등 최소({sub['eq_shares']}주)만",
                "비례": f"{prop_min}점 이상, 마통은 나쁜 경우(하위 10%) 수익으로 이자를 넘길 때만",
-               "매도": f"상장일 {sell['deadline']} 전 전량. 예상 시초가가 공모가 이하면 동시호가 전량, 아니면 약세장은 절반 동시호가+절반 고점 대비 "
-                     f"-{sell['trail_weak'] * 100:.0f}%, 보통장은 고점 대비 -{sell['trail_normal'] * 100:.0f}%",
+               "매도": f"상장일 장전 동시호가에 전량(시초가 단일가). 미체결분은 {sell['deadline']} 전 정리. 트레일링 없음",
                "점수": f"확약률 0~{S['lockup'][0][1]} + 기관경쟁률 0~{S['inst_comp'][0][1]} + 공모가 위치 {S['offer_below_low']}~{S['offer_at_or_above_top']}"
                      f" + 공모규모 {S['amount_large']}~{S['amount_small']} + 직전 {RULES['hot5']['window']}건 분위기 {S['cold']}~{S['hot']} (최대 {S['max']}점)",
                "통계_기준일": data.get("stats_asof")},

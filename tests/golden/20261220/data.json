@@ -2390,9 +2390,9 @@
    "offer_below_low": -2
   },
   "sell": {
+   "_설명": "상장일 매도(T004 GU1=전량 동시호가). 받은 주식 전량을 장전 동시호가로 내 시초가 하나로 판다. 트레일링은 쓰지 않는다. deadline 은 미체결분 정리 시각.",
    "deadline": "09:30",
-   "trail_normal": 0.03,
-   "trail_weak": 0.05
+   "mode": "open_all"
   },
   "subscribe": {
    "eq_shares": 10,
@@ -2407,7 +2407,7 @@
    "warn_loss_rate": 0.15,
    "warn_n": 20
   },
-  "version": 3
+  "version": 4
  },
  "sample": {
   "B": 262,

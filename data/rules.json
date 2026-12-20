@@ -1,6 +1,6 @@
 {
  "_설명": "보드 규칙의 단일 출처. scripts/update.py 와 template.html(화면 계산)이 모두 이 파일을 쓴다. 숫자를 바꾸면 시험(tests)이 기준 결과와 달라졌다고 알려 준다.",
- "version": 3,
+ "version": 4,
  "score": {
   "_설명": "각 표는 [문턱, 점수] 를 큰 문턱부터. 값이 문턱 이상인 첫 줄의 점수, 없으면 0",
   "lockup": [
@@ -54,8 +54,8 @@
   "eq_shares": 10
  },
  "sell": {
-  "trail_normal": 0.03,
-  "trail_weak": 0.05,
+  "_설명": "상장일 매도(T004 GU1=전량 동시호가). 받은 주식 전량을 장전 동시호가로 내 시초가 하나로 판다. 트레일링은 쓰지 않는다. deadline 은 미체결분 정리 시각.",
+  "mode": "open_all",
   "deadline": "09:30"
  },
  "cost": {
