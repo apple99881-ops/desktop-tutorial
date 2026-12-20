@@ -26,7 +26,7 @@ B.items.forEach((it, i) => {
   if (it.scen) it.scen.rows.forEach(r => r.cells.forEach(c => { if (typeof c.score !== 'number') bad.push(`${it.name} 시나리오 점수 없음`); }));
 });
 B.recent.forEach((r, i) => {
-  const js = C.took(R, r.score) ? '청약' : '패스', want = board['최근상장_검증'][i]['보드판정'];
+  const js = r.score == null ? '미채점' : C.took(R, r.score) ? '청약' : '패스', want = board['최근상장_검증'][i]['보드판정'];
   if (js !== want) bad.push(`최근상장 ${r.name} JS ${js} / 파이썬 ${want}`);
 });
 // 문턱 경계값: 같은 규칙표로 파이썬과 같은 방식(이상이면 해당 점수)인지
@@ -37,5 +37,8 @@ edge.forEach(([got, want], k) => { if (got !== want) bad.push(`확약률 문턱 
   const r = C.breakeven(i, t), net = C.netPerShare(1, r, t);
   if (Math.abs(net - i) > 1e-12) bad.push(`손익분기 계산 오류 i=${i}`);
 });
+// 시장분위기 값이 없으면(null) 0점(파이썬 score_parts 와 같음)
+{ const it0 = { amount_mn: 50000, band_lo: 10000, band_hi: 12000 };
+  if (C.scoreParts(R, it0, 900, 12, 12000, null)['시장분위기'] !== 0) bad.push('hot5 null 이 0점이 아님'); }
 console.log(JSON.stringify({ checked_items: n, recent: B.recent.length, bad }));
 process.exit(bad.length ? 1 : 0);

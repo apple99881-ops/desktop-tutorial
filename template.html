@@ -370,7 +370,7 @@ const IPOCalc = (function(){
     return {'확약률':step(S.lockup,l),'기관경쟁률':step(S.inst_comp,c),
       '공모가 위치':o>=it.band_hi?S.offer_at_or_above_top:(o<it.band_lo?S.offer_below_low:0),
       '공모규모':amt<=S.amount_small_max_mn?S.amount_small:(amt>=S.amount_large_min_mn?S.amount_large:0),
-      '시장분위기':hot5>=S.hot_min?S.hot:(hot5<S.cold_below?S.cold:0)};
+      '시장분위기':hot5==null?0:(hot5>=S.hot_min?S.hot:(hot5<S.cold_below?S.cold:0))};
   }
   const sum = p => Object.values(p).reduce((a,b)=>a+b,0);
   const propMin = (R,weak) => weak?R.subscribe.prop_min_weak:R.subscribe.prop_min_normal;
@@ -429,6 +429,7 @@ const VL = {prop:'균등+비례 청약', eq:'균등만 청약', pass:'패스', w
 function verdict(it){
   if(it.spac) return {tier:'pass', why:`스팩은 1주 수익 중앙값(약 ${won((it.calc_offer||2000)*B.spac.open_med)}원, 시초가 ${pct(B.spac.open_med,1)})이 청약수수료 ${won(FEE0)}원보다 작습니다`};
   if(it.reit) return {tier:'pass', why:'리츠는 과거 통계 표본 밖이라 채점하지 않습니다'};
+  if(it.konex) return {tier:'pass', why:'코넥스 상장은 과거 통계 표본 밖이라 채점하지 않습니다'};
   if(it.score!=null){
     const t=tierOfScore(it.score), pe=peerOf(it);
     const why = t==='pass' ? `${it.score}점. 같은 점수대 첫날 종가 승률 ${pctp(pe.close_win)}`
@@ -439,7 +440,7 @@ function verdict(it){
   return {tier:'wait', why:`수요예측 결과가 공시되면 자동으로 채점됩니다 (${it.fcst_end?('마감 '+it.fcst_end.slice(5)):'일정 미정'})`};
 }
 function applyOv(){
-  items.forEach(it=>{ const o=S.ov[it.no]; if(!o||it.spac||(it.score!=null&&!it.userScored)) return;
+  items.forEach(it=>{ const o=S.ov[it.no]; if(!o||it.spac||it.reit||it.konex||(it.score!=null&&!it.userScored)) return;
     it.inst_comp=o.c; it.lockup=o.l; it.offer=o.o; it.calc_offer=o.o; it.offer_fixed=true;
     it.score_parts=scoreParts(it,o.c,o.l,o.o); it.score=sumParts(it.score_parts); it.userScored=true; });
 }
@@ -712,7 +713,7 @@ $('#cBroker').addEventListener('change',()=>{fillCalc(true);calc();});
 $('#cSteps').addEventListener('click',e=>{const b=e.target.closest('[data-dep]'); if(b){$('#cDep').value=b.dataset.dep;calc();}});
 
 // ---------- 채점기 ----------
-const pend = items.map((it,i)=>[it,i]).filter(([it])=>!it.spac);
+const pend = items.map((it,i)=>[it,i]).filter(([it])=>!it.spac&&!it.reit&&!it.konex);
 function fillScoreSel(){ const cur=$('#sStock').value;
   $('#sStock').innerHTML=pend.map(([it,i])=>`<option value="${i}">${esc(it.name)} · ${it.score!=null?it.score+'점':esc(it.stage)}</option>`).join('');
   if(cur) $('#sStock').value=cur; else { const f=pend.find(([it])=>it.score==null&&verdict(it).tier==='wait'); if(f) $('#sStock').value=f[1]; } }

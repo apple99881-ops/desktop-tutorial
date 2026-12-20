@@ -150,6 +150,11 @@ def list_rows(kind, pages):
 
 
 # ---------------------------------------------------------------- 종목 상세
+def is_konex(name, market=None):
+    """코넥스 직상장은 과거 통계 표본 밖이라 채점·시장분위기에서 뺀다(코넥스에서 코스닥으로 옮기는 이전상장은 일반 종목)."""
+    return "코넥스" in (market or "") or bool(re.search(r"\(코넥스\)\s*$", name or ""))
+
+
 def is_reit(name):
     """리츠는 과거 통계(연구 엔진)에서 뺐으므로 채점·시장분위기에서도 뺀다."""
     return bool(re.search(r"리츠|REIT", name or "", re.I))
@@ -176,6 +181,7 @@ def parse_detail(no, doc):
         return None
     it["spac"] = "스팩" in it["name"]
     it["reit"] = is_reit(it["name"])
+    it["konex"] = is_konex(it["name"], it.get("market"))
     it["sales_mn"] = num(get("매출액"))
     it["net_income_mn"] = num(get("순이익"))
     it["total_shares_offer"] = num(get("총공모주식수"))
@@ -296,7 +302,7 @@ def score_parts(it, comp, lock, offer, hot5):
         "기관경쟁률": step(S["inst_comp"], comp),
         "공모가 위치": S["offer_at_or_above_top"] if offer >= it["band_hi"] else (S["offer_below_low"] if offer < it["band_lo"] else 0),
         "공모규모": S["amount_small"] if amt <= S["amount_small_max_mn"] else (S["amount_large"] if amt >= S["amount_large_min_mn"] else 0),
-        "시장분위기": S["hot"] if hot5 >= S["hot_min"] else (S["cold"] if hot5 < S["cold_below"] else 0),
+        "시장분위기": 0 if hot5 is None else (S["hot"] if hot5 >= S["hot_min"] else (S["cold"] if hot5 < S["cold_below"] else 0)),
     }
 
 
@@ -314,7 +320,7 @@ def finish_item(it, today, hot5):
         it["stage"] = "수요예측 대기"
     it["score"] = it["score_parts"] = None
     flags = []
-    if it["spac"] or it["reit"]:
+    if it["spac"] or it["reit"] or it.get("konex"):
         it["flags"] = flags
         return it
     if it["inst_comp"] and it["offer"] and it["band_hi"] and it["band_lo"]:
@@ -532,6 +538,8 @@ def verdict_of(it, prop_min):
         return "패스", "스팩은 1주 수익이 청약수수료보다 작음"
     if it.get("reit"):
         return "패스", "리츠는 과거 통계 표본 밖이라 채점하지 않음"
+    if it.get("konex"):
+        return "패스", "코넥스 상장은 과거 통계 표본 밖이라 채점하지 않음"
     s = it.get("score")
     if s is not None:
         if s >= prop_min:
@@ -762,22 +770,23 @@ def main():
     listed = []
     for no, c in nw:
         d, offer, opn = pdate(c[1]), num(c[4]), num(c[6])
-        if "스팩" in c[0] or is_reit(c[0]) or not d or d > today or not offer or not opn:
+        if "스팩" in c[0] or is_reit(c[0]) or is_konex(c[0]) or not d or d > today or not offer or not opn:
             continue
         cl = num(c[8]) if len(c) > 8 and re.fullmatch(r"[\d,]+", c[8] or "") else None
         listed.append({"no": no, "name": re.sub(r"\((유가|코스닥)\)$", "", c[0]), "d": d, "offer": offer,
                        "r_open": opn / offer - 1, "r_close1": (cl / offer - 1) if cl else None})
-    listed.sort(key=lambda x: x["d"], reverse=True)
-    if len(listed) < 5:
-        sys.exit("최근 상장 실적이 5건 미만입니다. index.html 을 바꾸지 않습니다.")
+    listed.sort(key=lambda x: (x["d"], x["no"]), reverse=True)
+    if len([x for x in listed if x["d"] < today]) < 5:
+        sys.exit("오늘 이전 상장 실적이 5건 미만입니다. index.html 을 바꾸지 않습니다.")
 
     H5 = RULES["hot5"]
 
-    def hot_at(i):
-        seg = listed[i:i + H5["window"]]
+    def hot_before(d):
+        """d 보다 앞선 날 상장한 종목만으로 직전 window 건 평균(연구 패널과 같은 정의, 같은 날 상장 제외)."""
+        seg = [x for x in listed if x["d"] < d][:H5["window"]]
         return sum(x["r_open"] for x in seg) / len(seg) if len(seg) >= H5["min_n"] else H5["default"]
 
-    hot5 = hot_at(0)
+    hot5 = hot_before(today)
     recent = []
     for i, x in enumerate(listed[:12]):
         row = {"name": x["name"], "date": f"{x['d'].month:02d}/{x['d'].day:02d}", "offer": x["offer"], "comp": None,
@@ -788,7 +797,7 @@ def main():
             row["comp"], row["lockup"] = comp, num(c[6])
             if comp and len(band) >= 2:
                 fake = {"total_shares_offer": None, "amount_mn": num(c[4]), "band_lo": band[0], "band_hi": band[1]}
-                row["score"] = sum(score_parts(fake, comp, row["lockup"], x["offer"], hot_at(i + 1)).values())
+                row["score"] = sum(score_parts(fake, comp, row["lockup"], x["offer"], hot_before(x["d"])).values())
         recent.append(row)
     closed = [x for x in listed if x["r_close1"] is not None][:10]
 

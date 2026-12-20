@@ -73,6 +73,24 @@ class PartialFailure(unittest.TestCase):
         self.assertTrue(H.read_json(out, "data/board.json")["수집_경고"])
 
 
+class Konex(unittest.TestCase):
+    def test_konex_detection(self):
+        self.assertTrue(U.is_konex("가나다(코넥스)"))
+        self.assertTrue(U.is_konex("가나다", "코넥스"))
+        self.assertFalse(U.is_konex("가나다", "코스닥"))       # 코넥스→코스닥 이전상장은 일반 종목
+
+    def test_konex_is_pass_not_scored(self):
+        v, why = U.verdict_of({"konex": True, "score": 9}, 8)
+        self.assertEqual(v, "패스")
+        self.assertIn("코넥스", why)
+
+
+class Hot5None(unittest.TestCase):
+    def test_none_hot5_scores_zero(self):
+        it = {"total_shares_offer": None, "amount_mn": 50000, "band_lo": 10000, "band_hi": 12000}
+        self.assertEqual(U.score_parts(it, 900, 12, 12000, None)["시장분위기"], 0)
+
+
 class Regime(unittest.TestCase):
     """약세 기준(rules.json regime, T003 D2)."""
 
