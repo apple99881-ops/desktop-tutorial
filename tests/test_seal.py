@@ -62,7 +62,7 @@ class Seal(unittest.TestCase):
 
     def test_result_open_then_final(self):
         p = {"version": 1, "items": {}}
-        run(p, [item()], at("2026-12-15"))
+        run(p, [item()], at("2026-12-09"))
         x = {"no": "9001", "d": dt.date(2026, 12, 16), "offer": 10000, "r_open": 0.5, "r_close1": 0.3}
         run(p, [], at("2026-12-16", 11), listed={"9001": x})
         r = p["items"]["9001"]["result"]
@@ -75,16 +75,42 @@ class Seal(unittest.TestCase):
         x2 = dict(x, r_close1=-0.9)                          # 확정 뒤에는 바뀌지 않음
         run(p, [], at("2026-12-18"), listed={"9001": x2})
         self.assertEqual(p["items"]["9001"]["result"]["r_close1"], 0.3)
-        t = U.track_record(p)
+        t = U.track_record(p)["청약_마감_기준"]
         self.assertEqual(t["확정"], 1)
         self.assertEqual(t["청약_이익"], 1)
 
     def test_pass_that_lost_counts_as_avoided(self):
         p = {"version": 1, "items": {}}
-        run(p, [item(score=2)], at("2026-12-15"))
+        run(p, [item(score=2)], at("2026-12-09"))
         x = {"no": "9001", "d": dt.date(2026, 12, 16), "offer": 10000, "r_open": -0.1, "r_close1": -0.2}
         run(p, [], at("2026-12-17"), listed={"9001": x})
-        self.assertEqual(U.track_record(p)["패스_손실피함"], 1)
+        self.assertEqual(U.track_record(p)["청약_마감_기준"]["패스_손실피함"], 1)
+
+    def test_stage_blocks_differ(self):
+        # 청약 마감 땐 패스였는데 상장 직전엔 청약 판단: 성적표는 시점별로 따로 센다
+        p = {"version": 1, "items": {}}
+        run(p, [item(score=4)], at("2026-12-10"))
+        run(p, [item(score=7)], at("2026-12-15"))
+        x = {"no": "9001", "d": dt.date(2026, 12, 16), "offer": 10000, "r_open": -0.2, "r_close1": -0.3}
+        run(p, [], at("2026-12-17"), listed={"9001": x})
+        t = U.track_record(p)
+        self.assertEqual(t["청약_마감_기준"]["패스_손실피함"], 1)
+        self.assertEqual(t["상장_직전_기준"]["청약_손실"], 1)
+
+    def test_signal_levels(self):
+        b = lambda win, loss: {"청약_이익": win, "청약_손실": loss}
+        self.assertEqual(U.track_signal(b(10, 3))["단계"], "표본 부족")
+        self.assertEqual(U.track_signal(b(17, 3))["단계"], "정상")      # 20건 15% = 경계, 초과 아님
+        self.assertEqual(U.track_signal(b(16, 4))["단계"], "주의")      # 20% > 15%
+        self.assertEqual(U.track_signal(b(26, 4))["단계"], "재검토")    # 30건 13.3% > 10%
+        self.assertEqual(U.track_signal(b(27, 3))["단계"], "정상")      # 30건 10% = 경계
+
+    def test_late_first_seal_counts_as_missed(self):
+        p = {"version": 1, "items": {}}
+        run(p, [item()], at("2026-12-15"))                   # 청약 마감 뒤 처음 봄
+        x = {"no": "9001", "d": dt.date(2026, 12, 16), "offer": 10000, "r_open": 0.5, "r_close1": 0.3}
+        run(p, [], at("2026-12-17"), listed={"9001": x})
+        self.assertEqual(U.track_record(p)["청약_마감_기준"]["봉인_놓침"], 1)
 
     def test_withdrawn(self):
         p = {"version": 1, "items": {}}

@@ -703,19 +703,19 @@ def seal_predictions(preds, items, listed, gone, market, today, now):
     return preds
 
 
-def track_record(preds):
-    """봉인 성적표 요약: 상장 전 마지막 봉인 판단 기준, 승패는 비용 후 1주 손익(시초가 매도)"""
-    t = {"확정": 0, "청약_이익": 0, "청약_손실": 0, "패스_손실피함": 0, "패스_이익놓침": 0, "미채점": 0, "시초가만": 0}
+def _track_block(preds, stage):
+    """한 봉인 시점(stage) 기준 성적. 승패는 비용 후 1주 손익(시초가 매도)."""
+    t = {"확정": 0, "청약_이익": 0, "청약_손실": 0, "패스_손실피함": 0, "패스_이익놓침": 0, "미채점": 0, "봉인_놓침": 0}
     for rec in preds["items"].values():
         res = rec.get("result")
-        if not res:
-            continue
-        if res["state"] != "final":
-            t["시초가만"] += 1
+        if not res or res["state"] != "final":
             continue
         t["확정"] += 1
-        snap = rec.get("pre_listing") or rec.get("at_sub")
-        v = (snap or {}).get("verdict")
+        snap = rec.get(stage)
+        if not snap:
+            t["봉인_놓침"] += 1
+            continue
+        v = snap.get("verdict")
         win = (res.get("net_open_1sh") or 0) > 0
         if v in ("균등만 청약", "균등+비례 청약"):
             t["청약_이익" if win else "청약_손실"] += 1
@@ -724,6 +724,31 @@ def track_record(preds):
         else:
             t["미채점"] += 1
     return t
+
+
+def track_signal(block):
+    """실패 신호(rules.json track_signal): 청약 마감 시점 기준 청약 종목의 비용 후 손실 비율."""
+    G = RULES["track_signal"]
+    n = block["청약_이익"] + block["청약_손실"]
+    rate = block["청약_손실"] / n if n else None
+    if n >= G["review_n"] and rate > G["review_loss_rate"]:
+        lv = "재검토"
+    elif n >= G["warn_n"] and rate > G["warn_loss_rate"]:
+        lv = "주의"
+    elif n < G["warn_n"]:
+        lv = "표본 부족"
+    else:
+        lv = "정상"
+    return {"단계": lv, "청약_n": n, "손실률": rate,
+            "기준": f"{G['warn_n']}건↑ 손실 {G['warn_loss_rate']:.0%} 초과 주의, {G['review_n']}건↑ {G['review_loss_rate']:.0%} 초과 재검토"}
+
+
+def track_record(preds):
+    """봉인 성적표: 청약 판단 시점(at_sub)과 상장 직전(pre_listing)을 따로 센다. 실패 신호는 청약 마감 기준."""
+    sub = _track_block(preds, "at_sub")
+    return {"청약_마감_기준": sub, "상장_직전_기준": _track_block(preds, "pre_listing"),
+            "시초가만": sum(1 for r in preds["items"].values() if (r.get("result") or {}).get("state") == "open_only"),
+            "실패_신호": track_signal(sub)}
 
 
 # ---------------------------------------------------------------- 저장

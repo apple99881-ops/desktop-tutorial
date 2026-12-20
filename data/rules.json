@@ -88,5 +88,12 @@
   "crash_le": -0.1,
   "weak_rule": "종가<ma_days 평균 & mom_days 수익률<0, 또는 crash_days 수익률<=crash_le",
   "min_weak_peer_n": 20
+ },
+ "track_signal": {
+  "_설명": "봉인 성적표 실패 신호(T003 GU2). 청약 마감 시점 봉인 판단으로 청약한 종목의 비용 후 1주 시초가 손실 비율.",
+  "warn_n": 20,
+  "warn_loss_rate": 0.15,
+  "review_n": 30,
+  "review_loss_rate": 0.1
  }
 }
