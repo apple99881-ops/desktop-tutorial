@@ -12,6 +12,9 @@
 | `data/base.json` | 과거 통계(점수별 승률, 매도 방법별 성과 등). 고정값 |
 | `scripts/update.py` | 38커뮤니케이션(일정·수요예측 결과·종목 상세), DART(철회), 네이버 차트(지수)를 읽어 `index.html`과 `data/board.json` 생성 |
 | `data/board.json` | AI가 바로 읽는 현재 판단 요약(시장·종목별 결론·철회·최근 상장 검증). 자동 생성 |
+| `data/predictions.json` | 상장 전에 봉인한 보드 판단과 실제 결과(실전 성적표). 자동 갱신 |
+| `data/rules.json` | 점수·청약·매도·비용 규칙(수집 코드와 화면이 함께 씀) |
+| `tests/` | 저장해 둔 페이지로 수집·채점을 확인하는 시험. Actions 가 갱신 전에 먼저 돌림 |
 | `data/events.json` | 공모 철회와 청약일 변경 기록. 자동 갱신 |
 | `CLAUDE.md` | AI 토론방·클로드 코드가 이 폴더에서 먼저 읽는 안내 |
 | `.github/workflows/update.yml` | 한국시간 06:17~23:17 매시간 실행 |

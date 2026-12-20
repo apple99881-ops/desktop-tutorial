@@ -588,9 +588,130 @@ def write_board_json(data, today):
         "철회": data.get("gone", []),
         "최근상장_검증": track, "검증_요약": tally,
         "수집_경고": data.get("warnings", []),
+        "봉인_성적표": data.get("track_record"),
         "출처": "38커뮤니케이션(일정·수요예측·청약), DART(철회), 네이버 금융 차트(지수). 과거 통계는 data/base.json",
     }
     return board
+
+
+# ---------------------------------------------------------------- 예측 봉인
+# 보드가 상장 전에 낸 판단을 남겨 두고 실제 결과와 맞춰 본다(사후 재계산이 아닌 실전 성적표).
+# 시점 1(at_sub): 청약 마감일까지 갱신, 마감 다음 실행에서 잠금
+# 시점 2(pre_listing): 청약 마감 뒤 ~ 상장일 09:00 전까지 갱신, 그 뒤 잠금. 놓치면 missed
+# 잠긴 시점은 다시 쓰지 않는다. 결과는 상장일 장중엔 시초가만(open_only), 장 마감 뒤(16시)나 다음 날 확정(final)
+PRED = os.path.join(OUT, "data", "predictions.json")
+PRED_VERSION = 1
+SEAL_OPEN_HOUR = 9     # 상장일 이 시각 전까지 시점 2 갱신
+CLOSE_FINAL_HOUR = 16  # 상장일 이 시각부터 종가를 확정으로 본다
+
+
+def rules_hash():
+    import hashlib
+    return hashlib.sha256(json.dumps(RULES, ensure_ascii=False, sort_keys=True).encode("utf8")).hexdigest()[:12]
+
+
+def load_preds():
+    try:
+        with open(PRED, encoding="utf8") as f:
+            p = json.load(f)
+        if isinstance(p.get("items"), dict):
+            return p
+    except FileNotFoundError:
+        pass
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"predictions.json 을 읽지 못했습니다({e!r}). 봉인 기록 보호를 위해 멈춥니다.")
+    return {"version": PRED_VERSION, "items": {}}
+
+
+def snapshot(it, market, now):
+    prop_min = prop_min_of(market["weak_regime"])
+    v, why = verdict_of(it, prop_min)
+    return {"sealed_at": now.strftime("%Y-%m-%d %H:%M"), "rules_version": RULES.get("version"), "rules_hash": rules_hash(),
+            "stage": it.get("stage"), "verdict": v, "reason": why, "score": it.get("score"), "score_parts": it.get("score_parts"),
+            "offer": it.get("offer"), "inst_comp": it.get("inst_comp"), "lockup": it.get("lockup"),
+            "retail_comp": it.get("retail_comp"), "retail_comp_pred": it.get("retail_comp_pred"),
+            "hot5": market.get("hot5"), "weak_regime": market.get("weak_regime"), "flags": [f[1] for f in it.get("flags", [])]}
+
+
+def net_1sh(offer, r):
+    """1주 배정·매도 시 비용 후 손익(원): 매도세는 매도금액 기준, 청약수수료 1건"""
+    if offer is None or r is None:
+        return None
+    c = RULES["cost"]
+    return round(offer * r - offer * (1 + r) * c["sell_tax"] - c["sub_fee"], 1)
+
+
+def seal_predictions(preds, items, listed, gone, market, today, now):
+    P = preds["items"]
+    for it in items:
+        rec = P.setdefault(it["no"], {"no": it["no"], "name": it["name"], "status": "active",
+                                      "at_sub": None, "pre_listing": None, "locked": []})
+        if "result" in rec or rec.get("status") != "active":
+            continue
+        rec.update(name=it["name"], market=it.get("market"), sub_end=it.get("sub_end"), listing=it.get("listing"))
+        se, L = pdate(it.get("sub_end")), pdate(it.get("listing"))
+        snap = snapshot(it, market, now)
+        if "at_sub" not in rec["locked"]:
+            if se is None or today <= se:
+                rec["at_sub"] = snap
+            else:
+                rec["locked"].append("at_sub")
+                rec["at_sub_missed"] = rec["at_sub"] is None
+        if "at_sub" in rec["locked"] and "pre_listing" not in rec["locked"]:
+            before = L is None or today < L or (today == L and now.hour < SEAL_OPEN_HOUR)
+            if before:
+                rec["pre_listing"] = snap
+            else:
+                rec["locked"].append("pre_listing")
+                rec["pre_listing_missed"] = rec["pre_listing"] is None
+    gone_no = {g["no"]: g for g in gone if g.get("kind") == "철회"}
+    for no, rec in P.items():
+        if rec.get("status") != "active":
+            continue
+        x = listed.get(no)
+        if x:
+            for st in ("at_sub", "pre_listing"):
+                if st not in rec["locked"]:
+                    rec["locked"].append(st)
+                    rec[st + "_missed"] = rec[st] is None
+            final = x["r_close1"] is not None and (x["d"] < today or (x["d"] == today and now.hour >= CLOSE_FINAL_HOUR))
+            res = rec.get("result") or {}
+            if res.get("state") == "final":
+                continue
+            rec["result"] = {"state": "final" if final else "open_only", "listing": x["d"].isoformat(), "offer": x["offer"],
+                             "r_open": round(x["r_open"], 6), "r_close1": round(x["r_close1"], 6) if final else None,
+                             "net_open_1sh": net_1sh(x["offer"], x["r_open"]),
+                             "net_close_1sh": net_1sh(x["offer"], x["r_close1"]) if final else None,
+                             "recorded_at": now.strftime("%Y-%m-%d %H:%M")}
+            rec["listing"] = x["d"].strftime("%Y.%m.%d")
+        elif no in gone_no:
+            rec["status"] = "withdrawn"
+            rec["withdrawn"] = {k: gone_no[no].get(k) for k in ("date", "rcp")}
+    preds["version"] = PRED_VERSION
+    return preds
+
+
+def track_record(preds):
+    """봉인 성적표 요약: 상장 전 마지막 봉인 판단 기준, 승패는 비용 후 1주 손익(시초가 매도)"""
+    t = {"확정": 0, "청약_이익": 0, "청약_손실": 0, "패스_손실피함": 0, "패스_이익놓침": 0, "미채점": 0, "시초가만": 0}
+    for rec in preds["items"].values():
+        res = rec.get("result")
+        if not res:
+            continue
+        if res["state"] != "final":
+            t["시초가만"] += 1
+            continue
+        t["확정"] += 1
+        snap = rec.get("pre_listing") or rec.get("at_sub")
+        v = (snap or {}).get("verdict")
+        win = (res.get("net_open_1sh") or 0) > 0
+        if v in ("균등만 청약", "균등+비례 청약"):
+            t["청약_이익" if win else "청약_손실"] += 1
+        elif v == "패스":
+            t["패스_이익놓침" if win else "패스_손실피함"] += 1
+        else:
+            t["미채점"] += 1
+    return t
 
 
 # ---------------------------------------------------------------- 저장
@@ -706,6 +827,8 @@ def main():
              regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["state"] == "약세장" or rq["crash"]),
              kosdaq_60d=rq["r60"], regime_note=regime_note(rq))
     data["market"], data["recent"], data["items"] = m, recent, items
+    preds = seal_predictions(load_preds(), items, {x["no"]: x for x in listed}, ev["gone"], m, today, now)
+    data["track_record"] = track_record(preds)
     data["rules"] = RULES  # 화면 계산도 같은 규칙을 쓴다
     # 조용한 누락 방지: 상세를 못 읽은 종목이 1건이라도 있으면 화면·board.json 에 경고
     data["warnings"] = ([{"kind": "상세 실패", "text": f"종목 {fail}/{len(nos)}건의 상세를 읽지 못해 보드에서 빠졌습니다",
@@ -725,6 +848,7 @@ def main():
         "index.html": page,
         os.path.join("data", "board.json"): json.dumps(board, ensure_ascii=False, indent=1),
         os.path.join("data", "events.json"): json.dumps(ev, ensure_ascii=False, indent=1),
+        os.path.join("data", "predictions.json"): json.dumps(preds, ensure_ascii=False, indent=1, sort_keys=True),
     })
     log(f"완료: 종목 {len(items)}개(상세 실패 {fail}) · 최근 상장 {len(recent)}건 · 코스닥 {kq[-1]} · "
         f"{'약세장' if m['weak_regime'] else '보통장'} 모드 · hot5 {hot5:.3f}")

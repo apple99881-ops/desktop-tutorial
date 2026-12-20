@@ -8,6 +8,7 @@ AI 토론방(`/debate`)은 이 폴더를 근거 자료로 씁니다. 토론이�
 | 파일 | 내용 |
 |---|---|
 | `data/board.json` | **현재 판단 요약.** 시장 판정, 종목별 결론·점수·일정·주의 사항, 철회, 최근 상장 12건의 보드 판정과 실제 결과. 가장 먼저 읽습니다 |
+| `data/predictions.json` | **예측 봉인 기록(실전 성적표).** 종목마다 청약 마감 시점(`at_sub`)과 상장일 09:00 전(`pre_listing`) 보드 판단을 잠가 두고, 상장 뒤 비용 후 결과(`result`)를 붙입니다. 잠긴 기록은 바뀌지 않습니다. 요약은 `board.json`의 `봉인_성적표` |
 | `data/events.json` | 공모 철회(DART 공시 번호 포함)와 청약일 변경 기록 |
 | `data/rules.json` | **규칙의 단일 출처.** 점수 문턱·청약 문턱·매도 트레일링·비용·경쟁률 추정 계수. 수집 코드와 화면 계산이 모두 이 파일을 씁니다 |
 | `data/base.json` | 과거 통계: 점수대별 승률, 매도 방법별 성과, 시장 국면별 성과. 2026-11-16 기준으로 고정 |
@@ -43,6 +44,6 @@ AI 토론방(`/debate`)은 이 폴더를 근거 자료로 씁니다. 토론이�
 
 ## 파일을 고칠 때
 
-- `index.html`, `data/board.json`, `data/events.json`은 자동 갱신이 다시 만듭니다. 직접 고치지 않습니다.
+- `index.html`, `data/board.json`, `data/events.json`, `data/predictions.json`은 자동 갱신이 다시 만듭니다. 직접 고치지 않습니다.
 - 최신 데이터는 `git pull`로 받습니다. `python scripts/update.py`로 직접 수집할 수도 있지만(파이썬 3.9 이상, 추가 설치 없음) 위 파일들이 바뀌므로 커밋하지 말고, 다음 `git pull` 전에 `git checkout -- index.html data`로 되돌립니다.
 - 화면이나 규칙을 바꾸려면 `template.html`, `scripts/update.py`를 고쳐 PR로 올립니다. 합치면 2~3분 뒤 보드에 반영됩니다.

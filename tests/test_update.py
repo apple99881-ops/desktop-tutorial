@@ -29,7 +29,8 @@ class FullRun(unittest.TestCase):
     def test_matches_golden(self):
         """같은 페이지·같은 날짜면 결과가 기준(golden)과 똑같아야 한다."""
         got = {"data.json": H.page_data(self.out), "board.json": H.read_json(self.out, "data/board.json"),
-               "events.json": H.read_json(self.out, "data/events.json")}
+               "events.json": H.read_json(self.out, "data/events.json"),
+               "predictions.json": H.read_json(self.out, "data/predictions.json")}
         if UPDATE_GOLDEN:
             os.makedirs(golden_path(), exist_ok=True)
             for k, v in got.items():
@@ -75,7 +76,7 @@ class ScreenCalc(unittest.TestCase):
 class Isolation(unittest.TestCase):
     def test_repo_files_untouched(self):
         """시험 실행은 저장소의 index.html·data 파일을 건드리지 않는다."""
-        files = [os.path.join(H.ROOT, p) for p in ("index.html", "data/events.json", "data/board.json")]
+        files = [os.path.join(H.ROOT, p) for p in ("index.html", "data/events.json", "data/board.json", "data/predictions.json")]
         before = {p: os.path.getmtime(p) if os.path.exists(p) else None for p in files}
         rc, err, _ = H.run_update(CASE)
         self.assertEqual(rc, 0, err)
