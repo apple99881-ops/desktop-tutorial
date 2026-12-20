@@ -562,7 +562,7 @@ def write_board_json(data, today):
         v, why = verdict_of(it, prop_min)
         L = pdate(it.get("listing"))
         items.append({
-            "종목": it["name"], "시장": it.get("market"), "단계": it.get("stage"),
+            "종목": it["name"], "번호": it["no"], "시장": it.get("market"), "단계": it.get("stage"),
             "결론": v, "이유": why, "점수": it.get("score"), "점수내역": it.get("score_parts"),
             "기관경쟁률": it.get("inst_comp"), "확약률%": it.get("lockup"), "공모가": it.get("offer"),
             "희망가": [it.get("band_lo"), it.get("band_hi")], "일반경쟁률": it.get("retail_comp"),

@@ -30,6 +30,7 @@ jobs:
       - name: 시험(저장해 둔 페이지로 수집·채점 확인)
         run: python3 -m unittest discover -s tests -v
       - name: 공시·지수 수집 후 index.html 다시 만들기
+        id: collect
         # 작업 브랜치에서는 시험만 하고 실제 수집은 하지 않는다
         if: github.ref == 'refs/heads/main'
         run: python3 scripts/update.py
@@ -43,4 +44,20 @@ jobs:
           git diff --cached --quiet && { echo "변경 없음"; exit 0; }
           git commit -m "보드 자동 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
           # 충돌을 강제로 덮어쓰지 않는다(봉인 기록 보호). 실패하면 다음 시간 실행이 다시 만든다
+          git push || { git pull --rebase origin main && git push; }
+      - name: 텔레그램 알림
+        # 보드 저장 뒤 따로 돈다. 비밀값이 없으면 건너뛰고, 오류가 나도 보드 갱신에는 영향 없음.
+        # 시험이 실패해 수집을 안 했을 때는 보내지 않는다(수집 실패일 때만 --failure)
+        if: always() && github.ref == 'refs/heads/main' && (steps.collect.outcome == 'success' || steps.collect.outcome == 'failure')
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 scripts/notify.py ${{ steps.collect.outcome == 'failure' && '--failure' || '' }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/notify_state.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "알림 기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
           git push || { git pull --rebase origin main && git push; }
