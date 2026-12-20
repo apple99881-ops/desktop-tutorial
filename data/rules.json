@@ -1,0 +1,105 @@
+{
+ "_설명": "보드 규칙의 단일 출처. scripts/update.py 와 template.html(화면 계산)이 모두 이 파일을 쓴다. 숫자를 바꾸면 시험(tests)이 기준 결과와 달라졌다고 알려 준다.",
+ "version": 4,
+ "score": {
+  "_설명": "각 표는 [문턱, 점수] 를 큰 문턱부터. 값이 문턱 이상인 첫 줄의 점수, 없으면 0",
+  "lockup": [
+   [
+    20,
+    4
+   ],
+   [
+    10,
+    3
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    1,
+    1
+   ]
+  ],
+  "inst_comp": [
+   [
+    1000,
+    3
+   ],
+   [
+    500,
+    2
+   ],
+   [
+    200,
+    1
+   ]
+  ],
+  "offer_at_or_above_top": 1,
+  "offer_below_low": -2,
+  "amount_small_max_mn": 30000,
+  "amount_small": 1,
+  "amount_large_min_mn": 100000,
+  "amount_large": -1,
+  "hot_min": 0.6,
+  "hot": 1,
+  "cold_below": 0.2,
+  "cold": -1,
+  "max": 10
+ },
+ "subscribe": {
+  "min_score": 6,
+  "prop_min_normal": 8,
+  "prop_min_weak": 9,
+  "eq_shares": 10
+ },
+ "sell": {
+  "_설명": "상장일 매도(T004 GU1=전량 동시호가). 받은 주식 전량을 장전 동시호가로 내 시초가 하나로 판다. 트레일링은 쓰지 않는다. deadline 은 미체결분 정리 시각.",
+  "mode": "open_all",
+  "deadline": "09:30"
+ },
+ "cost": {
+  "sell_tax": 0.0022,
+  "sub_fee": 2000
+ },
+ "hot5": {
+  "window": 5,
+  "min_n": 3,
+  "default": 0.3
+ },
+ "retail_model": {
+  "_설명": "일반청약 경쟁률 추정 exp(b0 + Σ계수×값), log_comp=log1p(기관경쟁률), log_amt=log1p(공모금액 백만원). ipo/build_board.py 와 같은 회귀를 2026-12-20 ipo/data/ipo_panel.csv(현행 제도 257건)로 다시 적합한 원값",
+  "b0": -1.569629844273643,
+  "log_comp": 1.169496503735184,
+  "lockup": 0.012066543333747692,
+  "hot5": 0.4886950093019906,
+  "log_amt": -0.027559062194114203,
+  "transform": "log1p",
+  "n": 257,
+  "resid_sd": 1.0607278347138591,
+  "fitted": "2026-12-20"
+ },
+ "regime": {
+  "_설명": "약세장 단일 기준(T003 GU3=D2). 보드·화면·연구 통계(ipo/export_base.py)가 함께 읽는다. 코스닥 지수만 쓴다.",
+  "index": "KOSDAQ",
+  "ma_days": 120,
+  "mom_days": 60,
+  "crash_days": 20,
+  "crash_le": -0.1,
+  "weak_rule": "종가<ma_days 평균 & mom_days 수익률<0, 또는 crash_days 수익률<=crash_le",
+  "min_weak_peer_n": 20
+ },
+ "track_signal": {
+  "_설명": "봉인 성적표 실패 신호(T003 GU2). 청약 마감 시점 봉인 판단으로 청약한 종목의 비용 후 1주 시초가 손실 비율.",
+  "warn_n": 20,
+  "warn_loss_rate": 0.15,
+  "review_n": 30,
+  "review_loss_rate": 0.1
+ },
+ "money": {
+  "_설명": "비례·마통 판단(T004). 약세장(청약 마감 시점) 마통 금지, 일반청약 경쟁률이 실제로 나오기 전에는 카드 자동 판단 보류(계산기에 직접 넣으면 판단), 환불일을 모르면 이자 일수 4일.",
+  "loan_in_weak": false,
+  "loan_needs_actual_comp": true,
+  "loan_days_default": 4
+ }
+}

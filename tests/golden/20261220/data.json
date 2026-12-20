@@ -1,0 +1,2888 @@
+{
+ "dayone": {
+  "all_close": {
+   "best_won": 297120.0,
+   "loss_n": 80,
+   "n": 254,
+   "p10": -0.267839,
+   "ret_mean": 0.644575,
+   "ret_med": 0.392986,
+   "win": 0.685039,
+   "won_mean": 8812.468232,
+   "won_sum": 2238366.931,
+   "worst_won": -15313.96
+  },
+  "all_open": {
+   "best_won": 267186.0,
+   "loss_n": 60,
+   "n": 254,
+   "p10": -0.078729,
+   "ret_mean": 0.866557,
+   "ret_med": 0.698214,
+   "win": 0.76378,
+   "won_mean": 13058.009024,
+   "won_sum": 3316734.292,
+   "worst_won": -10747.3
+  },
+  "assume": {
+   "fee": 2000,
+   "sell": "전량 동시호가(시초가)",
+   "shares_per_ipo": 1,
+   "tax": 0.0022
+  },
+  "by_plan": [
+   {
+    "best_won": 192519.9,
+    "loss_n": 9,
+    "n": 155,
+    "p10": 0.338667,
+    "plan": "전량 동시호가",
+    "ret_mean": 1.186335,
+    "ret_med": 1.01375,
+    "win": 0.941935,
+    "won_mean": 17781.311316,
+    "won_sum": 2756103.254,
+    "worst_won": -6757.86
+   }
+  ],
+  "by_regime": [
+   {
+    "best_won": 192519.9,
+    "loss_n": 5,
+    "n": 102,
+    "p10": 0.356885,
+    "ret_mean": 1.318355,
+    "ret_med": 1.150185,
+    "weak": false,
+    "win": 0.95098,
+    "won_mean": 20932.876745,
+    "won_sum": 2135153.428,
+    "worst_won": -6757.86
+   },
+   {
+    "best_won": 54813.0,
+    "loss_n": 4,
+    "n": 53,
+    "p10": 0.317778,
+    "ret_mean": 0.932258,
+    "ret_med": 0.735294,
+    "weak": true,
+    "win": 0.924528,
+    "won_mean": 11716.034453,
+    "won_sum": 620949.826,
+    "worst_won": -2903.442
+   }
+  ],
+  "by_year": [
+   {
+    "all_open_sum": 951927.868,
+    "best_won": 93080.12,
+    "ipo_n": 54,
+    "loss_n": 4,
+    "n": 34,
+    "p10": 0.2904,
+    "ret_mean": 1.070294,
+    "ret_med": 0.810145,
+    "win": 0.882353,
+    "won_mean": 16172.594235,
+    "won_sum": 549868.204,
+    "worst_won": -6757.86,
+    "year": 2023
+   },
+   {
+    "all_open_sum": 756537.426,
+    "best_won": 192519.9,
+    "ipo_n": 76,
+    "loss_n": 1,
+    "n": 39,
+    "p10": 0.326833,
+    "ret_mean": 1.116971,
+    "ret_med": 0.833333,
+    "win": 0.974359,
+    "won_mean": 19182.738462,
+    "won_sum": 748126.8,
+    "worst_won": -2053.978,
+    "year": 2024
+   },
+   {
+    "all_open_sum": 988835.65,
+    "best_won": 89165.6,
+    "ipo_n": 74,
+    "loss_n": 3,
+    "n": 54,
+    "p10": 0.348184,
+    "ret_mean": 1.081615,
+    "ret_med": 0.950535,
+    "win": 0.944444,
+    "won_mean": 16418.176111,
+    "won_sum": 886581.51,
+    "worst_won": -2903.442,
+    "year": 2025
+   },
+   {
+    "all_open_sum": 619433.348,
+    "best_won": 75771.2,
+    "ipo_n": 50,
+    "loss_n": 1,
+    "n": 28,
+    "p10": 0.487513,
+    "ret_mean": 1.625816,
+    "ret_med": 1.470884,
+    "win": 0.964286,
+    "won_mean": 20411.669286,
+    "won_sum": 571526.74,
+    "worst_won": -1552.8,
+    "year": 2026
+   }
+  ],
+  "per_year_won_1acct": 798308.258147,
+  "skipped": {
+   "best_won": 267186.0,
+   "loss_n": 51,
+   "n": 99,
+   "p10": -0.162462,
+   "ret_mean": 0.365893,
+   "ret_med": 0.084337,
+   "win": 0.484848,
+   "won_mean": 5662.939778,
+   "won_sum": 560631.038,
+   "worst_won": -10747.3
+  },
+  "span": [
+   "2023-06-29",
+   "2026-12-11",
+   3.45243
+  ],
+  "strategy": {
+   "best_won": 192519.9,
+   "loss_n": 9,
+   "n": 155,
+   "p10": 0.338667,
+   "ret_mean": 1.186335,
+   "ret_med": 1.01375,
+   "win": 0.941935,
+   "won_mean": 17781.311316,
+   "won_sum": 2756103.254,
+   "worst_won": -6757.86
+  },
+  "worst_cases": [
+   {
+    "date": "2023-08-07",
+    "name": "파두",
+    "ret": -0.151613,
+    "score": 6,
+    "won": -6757.86
+   },
+   {
+    "date": "2025-02-04",
+    "name": "아이지넷",
+    "ret": -0.127143,
+    "score": 6,
+    "won": -2903.442
+   },
+   {
+    "date": "2024-05-17",
+    "name": "아이씨티케이",
+    "ret": -0.0005,
+    "score": 7,
+    "won": -2053.978
+   },
+   {
+    "date": "2025-02-04",
+    "name": "피아이이",
+    "ret": 0.0,
+    "score": 6,
+    "won": -2011.0
+   },
+   {
+    "date": "2026-10-15",
+    "name": "진코스텍",
+    "ret": 0.021277,
+    "score": 8,
+    "won": -1552.8
+   },
+   {
+    "date": "2023-08-03",
+    "name": "시지트로닉스",
+    "ret": 0.054,
+    "score": 8,
+    "won": -707.97
+   }
+  ]
+ },
+ "footer": "<b>데이터</b> 공모 정보·수요예측·증권사 배정: 38커뮤니케이션 상세 공시 요약(증권신고서 기반) · 상장일 분봉·일봉: 토스증권 Open API · 지수·과거 일봉 보조: 네이버 차트. <br><b>모형</b> 보드가 쓰는 점수표는 2025년 이전 데이터로 만들고 2025년 이후로 검증(첫날 손실 예측 AUC 0.85, 시초가 +50% 예측 AUC 0.89, ipo/out/13_score_v2.json v2a). 로지스틱 모형(AUC 0.88·0.92)은 연구용이며 보드 판정에는 쓰지 않습니다. 균등 배정 수는 청약건수 가정에 따라 크게 달라집니다. 청약 첫날 증권사 앱의 실제 건수로 바꿔 계산하세요. 청약수수료·세금은 수정 가능한 가정값입니다.<br><b>학습 자료</b> 『공모주·스핀오프 이벤트 드리븐 전략』(2025), 『공모주 초단타 실전』(2025), 『공모주 200% 활용법』(2025), 『공모주 투자로 월세 받기』(2024), 『저위험 중수익 공모주로 용돈 벌기』(2024), 『금융의 황금문 주식 공모주로 돈 벌기 비법』(2023), 『절대수익 전략 공모주 투자 사용설명서』(2022), 『공모주 퍼펙트 투자전략』(2021), 『공모주 청약 필승전략』(2021) — 경기도서관 전자책 9권.<br>과거 통계와 모형 결과이며 특정 종목의 매수·매도 권유가 아닙니다. 공모 일정과 물량은 정정 공시로 바뀔 수 있으니 청약 전 증권사 공고를 확인하세요.<br><b>토스 교차검증</b> 상장일 시초가 277건 중 100% 일치 · 첫날 종가 95% 일치(±0.5%) · 코스닥 지수 최대 오차 0.00% · 20일 수익률 99% 일치(±1%p).",
+ "generated": "2026-12-20",
+ "gone": [
+  {
+   "date": "2026.12.07",
+   "kind": "철회",
+   "name": "마더스제약",
+   "no": "2359",
+   "rcp": "20261207000029",
+   "since": "2026-12-07",
+   "sub_end": "2026.12.09",
+   "sub_start": "2026.12.08",
+   "time": "10:00"
+  },
+  {
+   "date": "2026.12.10",
+   "kind": "철회",
+   "name": "KTE",
+   "no": "2355",
+   "rcp": "20261210000199",
+   "since": "2026-12-12",
+   "sub_end": "2026.12.15",
+   "sub_start": "2026.12.14",
+   "time": "12:51"
+  }
+ ],
+ "intra_b": {
+  "6-7": {
+   "close": {
+    "mean": 0.663493,
+    "med": 0.435,
+    "p10": -0.096671,
+    "win": 0.857143
+   },
+   "half": {
+    "mean": 0.893729,
+    "med": 0.726875,
+    "p10": 0.28928,
+    "win": 0.961039
+   },
+   "n": 77,
+   "open": {
+    "mean": 0.884852,
+    "med": 0.735294,
+    "p10": 0.291409,
+    "win": 0.948052
+   },
+   "trail3": {
+    "mean": 0.900767,
+    "med": 0.697917,
+    "p10": 0.274133,
+    "win": 0.961039
+   },
+   "trail5": {
+    "mean": 0.902605,
+    "med": 0.7025,
+    "p10": 0.262973,
+    "win": 0.961039
+   }
+  },
+  "8+": {
+   "close": {
+    "mean": 1.100193,
+    "med": 0.72804,
+    "p10": 0.167733,
+    "win": 0.948718
+   },
+   "half": {
+    "mean": 1.444986,
+    "med": 1.362064,
+    "p10": 0.492933,
+    "win": 0.987179
+   },
+   "n": 78,
+   "open": {
+    "mean": 1.483953,
+    "med": 1.404969,
+    "p10": 0.563895,
+    "win": 1.0
+   },
+   "trail3": {
+    "mean": 1.417318,
+    "med": 1.29259,
+    "p10": 0.44136,
+    "win": 0.987179
+   },
+   "trail5": {
+    "mean": 1.40602,
+    "med": 1.306794,
+    "p10": 0.433489,
+    "win": 0.987179
+   }
+  },
+  "≤5": {
+   "close": {
+    "mean": 0.270888,
+    "med": 0.0,
+    "p10": -0.359034,
+    "win": 0.494949
+   },
+   "half": {
+    "mean": 0.379111,
+    "med": 0.118312,
+    "p10": -0.174965,
+    "win": 0.606061
+   },
+   "n": 99,
+   "open": {
+    "mean": 0.365893,
+    "med": 0.084337,
+    "p10": -0.162462,
+    "win": 0.616162
+   },
+   "trail3": {
+    "mean": 0.392317,
+    "med": 0.131667,
+    "p10": -0.184287,
+    "win": 0.59596
+   },
+   "trail5": {
+    "mean": 0.392329,
+    "med": 0.171667,
+    "p10": -0.197289,
+    "win": 0.59596
+   }
+  }
+ },
+ "intra_n": 254,
+ "items": [
+  {
+   "amount_mn": 19200.0,
+   "band_hi": 13000.0,
+   "band_lo": 10000.0,
+   "calc_offer": 8000.0,
+   "code": "480200",
+   "fcst_end": "2026.12.04",
+   "fcst_start": "2026.11.30",
+   "flags": [
+    [
+     "bad",
+     "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진"
+    ],
+    [
+     "warn",
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": 83.81,
+   "inst_participants": 386.0,
+   "konex": false,
+   "listed_shares": null,
+   "listing": "2026.12.21",
+   "lockup": 0.08,
+   "lockup_d15_share": 0.0,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "인터엑스",
+   "net_income_mn": -20272.0,
+   "new_shares": 2400000.0,
+   "no": "2353",
+   "offer": 8000.0,
+   "offer_fixed": true,
+   "old_shares": null,
+   "per_offer": -7.38,
+   "prop_comp": 3.0,
+   "px_top_or_above_pct": 26.4,
+   "refund": "2026.12.14",
+   "reit": false,
+   "retail_comp": 1.6,
+   "retail_comp_pred": 35.8,
+   "retail_shares": 600000.0,
+   "retail_shares_hi": null,
+   "sales_mn": 8645.0,
+   "score": -1,
+   "score_parts": {
+    "공모가 위치": -2,
+    "공모규모": 1,
+    "기관경쟁률": 0,
+    "시장분위기": 0,
+    "확약률": 0
+   },
+   "sector": "응용 소프트웨어 개발 및 공급업",
+   "spac": false,
+   "stage": "상장 대기",
+   "sub_end": "2026.12.10",
+   "sub_start": "2026.12.09",
+   "total_shares_offer": 2400000.0,
+   "underwriters": [
+    {
+     "broker": "한국투자증권",
+     "limit_hi": 13000.0,
+     "limit_lo": 11000.0,
+     "role": "대표주관",
+     "shares_hi": 540000.0,
+     "shares_lo": 540000.0
+    },
+    {
+     "broker": "BNK투자증권",
+     "limit_hi": 9000.0,
+     "limit_lo": 7500.0,
+     "role": "인수",
+     "shares_hi": 60000.0,
+     "shares_lo": 60000.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 12000.0,
+   "band_hi": 11000.0,
+   "band_lo": 8000.0,
+   "calc_offer": 6000.0,
+   "code": "273940",
+   "fcst_end": "2026.12.08",
+   "fcst_start": "2026.12.02",
+   "flags": [
+    [
+     "bad",
+     "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": 217.02,
+   "inst_participants": 817.0,
+   "konex": false,
+   "listed_shares": null,
+   "listing": "2026.12.22",
+   "lockup": 1.85,
+   "lockup_d15_share": 0.419681380683704,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "데스틴파워",
+   "net_income_mn": 5852.0,
+   "new_shares": 2000000.0,
+   "no": "2356",
+   "offer": 6000.0,
+   "offer_fixed": true,
+   "old_shares": null,
+   "per_offer": 21.73,
+   "prop_comp": 83.0,
+   "px_top_or_above_pct": 13.15,
+   "refund": "2026.12.16",
+   "reit": false,
+   "retail_comp": 41.38,
+   "retail_comp_pred": 111.8,
+   "retail_shares": 500000.0,
+   "retail_shares_hi": null,
+   "sales_mn": 29851.0,
+   "score": 1,
+   "score_parts": {
+    "공모가 위치": -2,
+    "공모규모": 1,
+    "기관경쟁률": 1,
+    "시장분위기": 0,
+    "확약률": 1
+   },
+   "sector": "전동기, 발전기 및 전기 변환장치 제조업",
+   "spac": false,
+   "stage": "상장 대기",
+   "sub_end": "2026.12.14",
+   "sub_start": "2026.12.11",
+   "total_shares_offer": 2000000.0,
+   "underwriters": [
+    {
+     "broker": "한국투자증권",
+     "limit_hi": 11000.0,
+     "limit_lo": 9000.0,
+     "role": "대표주관",
+     "shares_hi": 500000.0,
+     "shares_lo": 500000.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 25875.0,
+   "band_hi": 11500.0,
+   "band_lo": 9500.0,
+   "calc_offer": 11500.0,
+   "code": "0159M0",
+   "fcst_end": "2026.12.09",
+   "fcst_start": "2026.12.03",
+   "flags": [
+    [
+     "good",
+     "기관 95% 이상이 밴드 상단 이상 가격 제시"
+    ],
+    [
+     "good",
+     "일반청약 경쟁률 1,796:1 — 1,000:1 이상은 종가 손실 7%, 시초가 중앙값 +121%"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": 879.92,
+   "inst_participants": 1962.0,
+   "konex": false,
+   "listed_shares": null,
+   "listing": "2026.12.23",
+   "lockup": 1.07,
+   "lockup_d15_share": 0.3196671300344066,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "엠디에스코리아",
+   "net_income_mn": 6512.0,
+   "new_shares": 2000000.0,
+   "no": "2362",
+   "offer": 11500.0,
+   "offer_fixed": true,
+   "old_shares": 250000.0,
+   "per_offer": 8.83,
+   "prop_comp": 3591.0,
+   "px_top_or_above_pct": 96.1,
+   "refund": "2026.12.17",
+   "reit": false,
+   "retail_comp": 1795.57,
+   "retail_comp_pred": 555.2,
+   "retail_shares": 562500.0,
+   "retail_shares_hi": null,
+   "sales_mn": 97972.0,
+   "score": 5,
+   "score_parts": {
+    "공모가 위치": 1,
+    "공모규모": 1,
+    "기관경쟁률": 2,
+    "시장분위기": 0,
+    "확약률": 1
+   },
+   "sector": "기타 식료품 제조업",
+   "spac": false,
+   "stage": "상장 대기",
+   "sub_end": "2026.12.15",
+   "sub_start": "2026.12.14",
+   "total_shares_offer": 2250000.0,
+   "underwriters": [
+    {
+     "broker": "미래에셋증권",
+     "limit_hi": 33000.0,
+     "limit_lo": 28000.0,
+     "role": "대표주관",
+     "shares_hi": 562500.0,
+     "shares_lo": 562500.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 14080.0,
+   "band_hi": 12200.0,
+   "band_lo": 9700.0,
+   "calc_offer": 8000.0,
+   "code": "0158J0",
+   "fcst_end": "2026.12.09",
+   "fcst_start": "2026.12.03",
+   "flags": [
+    [
+     "bad",
+     "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": 65.52,
+   "inst_participants": 431.0,
+   "konex": false,
+   "listed_shares": null,
+   "listing": "2026.12.24",
+   "lockup": 0.0,
+   "lockup_d15_share": 0.5,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "제논",
+   "net_income_mn": 1139.0,
+   "new_shares": 1760000.0,
+   "no": "2341",
+   "offer": 8000.0,
+   "offer_fixed": true,
+   "old_shares": null,
+   "per_offer": null,
+   "prop_comp": 248.0,
+   "px_top_or_above_pct": 4.7,
+   "refund": "2026.12.17",
+   "reit": false,
+   "retail_comp": 123.88,
+   "retail_comp_pred": 27.2,
+   "retail_shares": 440000.0,
+   "retail_shares_hi": null,
+   "sales_mn": 11744.0,
+   "score": -1,
+   "score_parts": {
+    "공모가 위치": -2,
+    "공모규모": 1,
+    "기관경쟁률": 0,
+    "시장분위기": 0,
+    "확약률": 0
+   },
+   "sector": "컴퓨터시스템 통합 자문, 구축 및 관리업",
+   "spac": false,
+   "stage": "상장 대기",
+   "sub_end": "2026.12.15",
+   "sub_start": "2026.12.14",
+   "total_shares_offer": 1760000.0,
+   "underwriters": [
+    {
+     "broker": "삼성증권",
+     "limit_hi": 16000.0,
+     "limit_lo": 13000.0,
+     "role": "대표주관",
+     "shares_hi": 440000.0,
+     "shares_lo": 440000.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 15000.0,
+   "band_hi": 2000.0,
+   "band_lo": 2000.0,
+   "calc_offer": 2000.0,
+   "code": "0259N0",
+   "fcst_end": "2027.01.06",
+   "fcst_start": "2027.01.05",
+   "flags": [],
+   "float_pct": null,
+   "inst_comp": null,
+   "konex": false,
+   "listed_shares": null,
+   "listing": null,
+   "lockup": null,
+   "lockup_d15_share": null,
+   "margin_rate": 100.0,
+   "market": "코스닥",
+   "name": "BNK스팩4호",
+   "net_income_mn": null,
+   "new_shares": 7500000.0,
+   "no": "2365",
+   "offer": null,
+   "offer_fixed": false,
+   "old_shares": null,
+   "per_offer": null,
+   "prop_comp": null,
+   "px_top_or_above_pct": null,
+   "refund": "2027.01.14",
+   "reit": false,
+   "retail_comp": null,
+   "retail_shares": 1875000.0,
+   "retail_shares_hi": 2250000.0,
+   "sales_mn": null,
+   "score": null,
+   "score_parts": null,
+   "sector": "그 외 기타 금융 지원 서비스업",
+   "spac": true,
+   "stage": "수요예측 대기",
+   "sub_end": "2027.01.12",
+   "sub_start": "2027.01.11",
+   "total_shares_offer": 7500000.0,
+   "underwriters": [
+    {
+     "broker": "BNK투자증권",
+     "limit_hi": 225000.0,
+     "limit_lo": 185000.0,
+     "role": "대표주관",
+     "shares_hi": 2250000.0,
+     "shares_lo": 1875000.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 81060.0,
+   "band_hi": 26000.0,
+   "band_lo": 21000.0,
+   "calc_offer": 26000.0,
+   "code": "450550",
+   "fcst_end": "2027.01.08",
+   "fcst_start": "2027.01.04",
+   "flags": [
+    [
+     "warn",
+     "구주매출 26% — 공모자금 일부가 기존 주주에게 감"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": null,
+   "konex": false,
+   "listed_shares": null,
+   "listing": null,
+   "lockup": null,
+   "lockup_d15_share": null,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "제이앤티지",
+   "net_income_mn": 9904.0,
+   "new_shares": 2860000.0,
+   "no": "2366",
+   "offer": null,
+   "offer_fixed": false,
+   "old_shares": 1000000.0,
+   "per_offer": null,
+   "prop_comp": null,
+   "px_top_or_above_pct": null,
+   "refund": "2027.01.18",
+   "reit": false,
+   "retail_comp": null,
+   "retail_shares": 965000.0,
+   "retail_shares_hi": 1158000.0,
+   "sales_mn": 72378.0,
+   "scen": {
+    "cols": [
+     "1% 미만",
+     "1~5%",
+     "5~10%",
+     "10~20%",
+     "20% 이상"
+    ],
+    "rows": [
+     {
+      "cells": [
+       {
+        "score": 0
+       },
+       {
+        "score": 1
+       },
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       }
+      ],
+      "comp": "200 미만"
+     },
+     {
+      "cells": [
+       {
+        "score": 1
+       },
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       }
+      ],
+      "comp": "200~500"
+     },
+     {
+      "cells": [
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       }
+      ],
+      "comp": "500~1000"
+     },
+     {
+      "cells": [
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       }
+      ],
+      "comp": "1000 이상"
+     }
+    ]
+   },
+   "score": null,
+   "score_parts": null,
+   "sector": "그외 기타 분류안된 비금속 광물제품 제조업",
+   "spac": false,
+   "stage": "수요예측 대기",
+   "sub_end": "2027.01.14",
+   "sub_start": "2027.01.13",
+   "total_shares_offer": 3860000.0,
+   "underwriters": [
+    {
+     "broker": "대신증권",
+     "limit_hi": 28000.0,
+     "limit_lo": 24000.0,
+     "role": "대표주관",
+     "shares_hi": 643500.0,
+     "shares_lo": 536250.0
+    },
+    {
+     "broker": "NH투자증권",
+     "limit_hi": 9600.0,
+     "limit_lo": 8000.0,
+     "role": "공동주관",
+     "shares_hi": 214500.0,
+     "shares_lo": 178750.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 43365.0,
+   "band_hi": 20200.0,
+   "band_lo": 17500.0,
+   "calc_offer": 20200.0,
+   "code": "0221D0",
+   "fcst_end": "2027.01.13",
+   "fcst_start": "2027.01.07",
+   "flags": [
+    [
+     "warn",
+     "구주매출 33% — 공모자금 일부가 기존 주주에게 감"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": null,
+   "konex": false,
+   "listed_shares": null,
+   "listing": null,
+   "lockup": null,
+   "lockup_d15_share": null,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "태석광학",
+   "net_income_mn": 4721.0,
+   "new_shares": 1652000.0,
+   "no": "2360",
+   "offer": null,
+   "offer_fixed": false,
+   "old_shares": 826000.0,
+   "per_offer": 28.29,
+   "prop_comp": null,
+   "px_top_or_above_pct": null,
+   "refund": "2027.01.21",
+   "reit": false,
+   "retail_comp": null,
+   "retail_shares": 619500.0,
+   "retail_shares_hi": 743400.0,
+   "sales_mn": 79804.0,
+   "scen": {
+    "cols": [
+     "1% 미만",
+     "1~5%",
+     "5~10%",
+     "10~20%",
+     "20% 이상"
+    ],
+    "rows": [
+     {
+      "cells": [
+       {
+        "score": 1
+       },
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       }
+      ],
+      "comp": "200 미만"
+     },
+     {
+      "cells": [
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       }
+      ],
+      "comp": "200~500"
+     },
+     {
+      "cells": [
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       }
+      ],
+      "comp": "500~1000"
+     },
+     {
+      "cells": [
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       },
+       {
+        "score": 8
+       }
+      ],
+      "comp": "1000 이상"
+     }
+    ]
+   },
+   "score": null,
+   "score_parts": null,
+   "sector": "안경 및 안경렌즈 제조업",
+   "spac": false,
+   "stage": "수요예측 대기",
+   "sub_end": "2027.01.19",
+   "sub_start": "2027.01.18",
+   "total_shares_offer": 2478000.0,
+   "underwriters": [
+    {
+     "broker": "신한투자증권",
+     "limit_hi": null,
+     "limit_lo": null,
+     "role": "공동대표",
+     "shares_hi": 346920.0,
+     "shares_lo": 289100.0
+    },
+    {
+     "broker": "대신증권",
+     "limit_hi": null,
+     "limit_lo": null,
+     "role": "공동대표",
+     "shares_hi": 148680.0,
+     "shares_lo": 123900.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 48000.0,
+   "band_hi": 10500.0,
+   "band_lo": 7500.0,
+   "calc_offer": 10500.0,
+   "code": "0013H0",
+   "fcst_end": "2027.01.14",
+   "fcst_start": "2027.01.08",
+   "flags": [
+    [
+     "warn",
+     "구주매출 45% — 공모자금 일부가 기존 주주에게 감"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": null,
+   "konex": false,
+   "listed_shares": null,
+   "listing": null,
+   "lockup": null,
+   "lockup_d15_share": null,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "이나인페이",
+   "net_income_mn": 19586.0,
+   "new_shares": 3500000.0,
+   "no": "2361",
+   "offer": null,
+   "offer_fixed": false,
+   "old_shares": 2900000.0,
+   "per_offer": 10.98,
+   "prop_comp": null,
+   "px_top_or_above_pct": null,
+   "refund": "2027.01.22",
+   "reit": false,
+   "retail_comp": null,
+   "retail_shares": 1600000.0,
+   "retail_shares_hi": 1920000.0,
+   "sales_mn": 64711.0,
+   "scen": {
+    "cols": [
+     "1% 미만",
+     "1~5%",
+     "5~10%",
+     "10~20%",
+     "20% 이상"
+    ],
+    "rows": [
+     {
+      "cells": [
+       {
+        "score": 1
+       },
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       }
+      ],
+      "comp": "200 미만"
+     },
+     {
+      "cells": [
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       }
+      ],
+      "comp": "200~500"
+     },
+     {
+      "cells": [
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       }
+      ],
+      "comp": "500~1000"
+     },
+     {
+      "cells": [
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       },
+       {
+        "score": 8
+       }
+      ],
+      "comp": "1000 이상"
+     }
+    ]
+   },
+   "score": null,
+   "score_parts": null,
+   "sector": "금융 지원 서비스업",
+   "spac": false,
+   "stage": "수요예측 대기",
+   "sub_end": "2027.01.20",
+   "sub_start": "2027.01.19",
+   "total_shares_offer": 6400000.0,
+   "underwriters": [
+    {
+     "broker": "한국투자증권",
+     "limit_hi": 31000.0,
+     "limit_lo": 26000.0,
+     "role": "대표주관",
+     "shares_hi": 1920000.0,
+     "shares_lo": 1600000.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 20000.0,
+   "band_hi": 6000.0,
+   "band_lo": 5000.0,
+   "calc_offer": 6000.0,
+   "code": "459650",
+   "fcst_end": "2027.01.15",
+   "fcst_start": "2027.01.11",
+   "flags": [
+    [
+     "warn",
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": null,
+   "konex": false,
+   "listed_shares": null,
+   "listing": null,
+   "lockup": null,
+   "lockup_d15_share": null,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "씨아이에스케미칼",
+   "net_income_mn": -11440.0,
+   "new_shares": 4000000.0,
+   "no": "2348",
+   "offer": null,
+   "offer_fixed": false,
+   "old_shares": null,
+   "per_offer": -15.93,
+   "prop_comp": null,
+   "px_top_or_above_pct": null,
+   "refund": "2027.01.26",
+   "reit": false,
+   "retail_comp": null,
+   "retail_shares": 1000000.0,
+   "retail_shares_hi": 1200000.0,
+   "sales_mn": 15985.0,
+   "scen": {
+    "cols": [
+     "1% 미만",
+     "1~5%",
+     "5~10%",
+     "10~20%",
+     "20% 이상"
+    ],
+    "rows": [
+     {
+      "cells": [
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       }
+      ],
+      "comp": "200 미만"
+     },
+     {
+      "cells": [
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       }
+      ],
+      "comp": "200~500"
+     },
+     {
+      "cells": [
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       },
+       {
+        "score": 8
+       }
+      ],
+      "comp": "500~1000"
+     },
+     {
+      "cells": [
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       },
+       {
+        "score": 8
+       },
+       {
+        "score": 9
+       }
+      ],
+      "comp": "1000 이상"
+     }
+    ]
+   },
+   "score": null,
+   "score_parts": null,
+   "sector": "알루미늄 제련, 정련 및 합금 제조업",
+   "spac": false,
+   "stage": "수요예측 대기",
+   "sub_end": "2027.01.22",
+   "sub_start": "2027.01.21",
+   "total_shares_offer": 4000000.0,
+   "underwriters": [
+    {
+     "broker": "KB증권",
+     "limit_hi": 40000.0,
+     "limit_lo": 33000.0,
+     "role": "대표주관",
+     "shares_hi": 1200000.0,
+     "shares_lo": 1000000.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 198360.0,
+   "band_hi": 28000.0,
+   "band_lo": 22800.0,
+   "calc_offer": 28000.0,
+   "code": "370850",
+   "fcst_end": "2027.01.20",
+   "fcst_start": "2027.01.14",
+   "flags": [
+    [
+     "warn",
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ],
+    [
+     "warn",
+     "공모규모 1,984억 — 대형은 첫날 상승폭이 작은 경향"
+    ],
+    [
+     "warn",
+     "구주매출 45% — 공모자금 일부가 기존 주주에게 감"
+    ]
+   ],
+   "float_pct": null,
+   "inst_comp": null,
+   "konex": false,
+   "listed_shares": null,
+   "listing": null,
+   "lockup": null,
+   "lockup_d15_share": null,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "범한메카텍(구.두산메카텍)",
+   "net_income_mn": -18141.0,
+   "new_shares": 4800000.0,
+   "no": "2364",
+   "offer": null,
+   "offer_fixed": false,
+   "old_shares": 3900000.0,
+   "per_offer": -42.61,
+   "prop_comp": null,
+   "px_top_or_above_pct": null,
+   "refund": "2027.01.28",
+   "reit": false,
+   "retail_comp": null,
+   "retail_shares": 2175000.0,
+   "retail_shares_hi": 2610000.0,
+   "sales_mn": 339209.0,
+   "scen": {
+    "cols": [
+     "1% 미만",
+     "1~5%",
+     "5~10%",
+     "10~20%",
+     "20% 이상"
+    ],
+    "rows": [
+     {
+      "cells": [
+       {
+        "score": 0
+       },
+       {
+        "score": 1
+       },
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       }
+      ],
+      "comp": "200 미만"
+     },
+     {
+      "cells": [
+       {
+        "score": 1
+       },
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       }
+      ],
+      "comp": "200~500"
+     },
+     {
+      "cells": [
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       }
+      ],
+      "comp": "500~1000"
+     },
+     {
+      "cells": [
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       }
+      ],
+      "comp": "1000 이상"
+     }
+    ]
+   },
+   "score": null,
+   "score_parts": null,
+   "sector": "산업용 난방보일러, 금속탱크 및 유사 용기 제조업",
+   "spac": false,
+   "stage": "수요예측 대기",
+   "sub_end": "2027.01.26",
+   "sub_start": "2027.01.25",
+   "total_shares_offer": 8700000.0,
+   "underwriters": [
+    {
+     "broker": "NH투자증권",
+     "limit_hi": null,
+     "limit_lo": null,
+     "role": "공동대표",
+     "shares_hi": 669600.0,
+     "shares_lo": 558000.0
+    },
+    {
+     "broker": "유진투자증권",
+     "limit_hi": null,
+     "limit_lo": null,
+     "role": "공동대표",
+     "shares_hi": 669600.0,
+     "shares_lo": 558000.0
+    },
+    {
+     "broker": "BNK투자증권",
+     "limit_hi": null,
+     "limit_lo": null,
+     "role": "인수",
+     "shares_hi": 100800.0,
+     "shares_lo": 84000.0
+    }
+   ]
+  },
+  {
+   "amount_mn": 21000.0,
+   "band_hi": 18000.0,
+   "band_lo": 15000.0,
+   "calc_offer": 18000.0,
+   "changed": {
+    "from": "2026.12.17",
+    "name": "피지티",
+    "no": "2363",
+    "since": "2026-12-17",
+    "to": "2027.01.26",
+    "what": "청약일"
+   },
+   "code": "483490",
+   "fcst_end": "2027.01.21",
+   "fcst_start": "2027.01.15",
+   "flags": [
+    [
+     "warn",
+     "상장일 유통가능 약 100% — 물량 부담"
+    ],
+    [
+     "warn",
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ]
+   ],
+   "float_pct": 100.0,
+   "inst_comp": null,
+   "konex": false,
+   "listed_shares": 40141.0,
+   "listing": null,
+   "lockup": null,
+   "lockup_d15_share": null,
+   "margin_rate": 50.0,
+   "market": "코스닥",
+   "name": "피지티",
+   "net_income_mn": -6411.0,
+   "new_shares": 1400000.0,
+   "no": "2363",
+   "offer": null,
+   "offer_fixed": false,
+   "old_shares": null,
+   "per_offer": -3.53,
+   "prop_comp": null,
+   "px_top_or_above_pct": null,
+   "refund": "2027.01.29",
+   "reit": false,
+   "retail_comp": null,
+   "retail_shares": 350000.0,
+   "retail_shares_hi": 420000.0,
+   "sales_mn": 46568.0,
+   "scen": {
+    "cols": [
+     "1% 미만",
+     "1~5%",
+     "5~10%",
+     "10~20%",
+     "20% 이상"
+    ],
+    "rows": [
+     {
+      "cells": [
+       {
+        "score": 2
+       },
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       }
+      ],
+      "comp": "200 미만"
+     },
+     {
+      "cells": [
+       {
+        "score": 3
+       },
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       }
+      ],
+      "comp": "200~500"
+     },
+     {
+      "cells": [
+       {
+        "score": 4
+       },
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       },
+       {
+        "score": 8
+       }
+      ],
+      "comp": "500~1000"
+     },
+     {
+      "cells": [
+       {
+        "score": 5
+       },
+       {
+        "score": 6
+       },
+       {
+        "score": 7
+       },
+       {
+        "score": 8
+       },
+       {
+        "score": 9
+       }
+      ],
+      "comp": "1000 이상"
+     }
+    ]
+   },
+   "score": null,
+   "score_parts": null,
+   "sector": "그 외 기타 화학제품 제조업",
+   "spac": false,
+   "stage": "수요예측 대기",
+   "sub_end": "2027.01.27",
+   "sub_start": "2027.01.26",
+   "total_shares_offer": 1400000.0,
+   "underwriters": [
+    {
+     "broker": "한국투자증권",
+     "limit_hi": 5500.0,
+     "limit_lo": 4500.0,
+     "role": "대표주관",
+     "shares_hi": 350000.0,
+     "shares_lo": 280000.0
+    },
+    {
+     "broker": "유안타증권",
+     "limit_hi": 1500.0,
+     "limit_lo": 1500.0,
+     "role": "인수회사",
+     "shares_hi": 70000.0,
+     "shares_lo": 70000.0
+    }
+   ]
+  }
+ ],
+ "market": {
+  "hist_min_mkt20": -0.247554,
+  "hot5": 0.4620285714285714,
+  "kosdaq_20d": 0.15679593606740183,
+  "kosdaq_5d": 0.055150590495564256,
+  "kosdaq_60": [
+   [
+    "2026-09-22",
+    834.38
+   ],
+   [
+    "2026-09-23",
+    844.48
+   ],
+   [
+    "2026-09-28",
+    846.58
+   ],
+   [
+    "2026-09-29",
+    849.8
+   ],
+   [
+    "2026-09-30",
+    855.91
+   ],
+   [
+    "2026-10-01",
+    894.29
+   ],
+   [
+    "2026-10-02",
+    893.29
+   ],
+   [
+    "2026-10-06",
+    919.92
+   ],
+   [
+    "2026-10-07",
+    898.43
+   ],
+   [
+    "2026-10-08",
+    892.27
+   ],
+   [
+    "2026-10-12",
+    849.19
+   ],
+   [
+    "2026-10-13",
+    837.03
+   ],
+   [
+    "2026-10-14",
+    823.88
+   ],
+   [
+    "2026-10-15",
+    760.82
+   ],
+   [
+    "2026-10-16",
+    794.78
+   ],
+   [
+    "2026-10-19",
+    808.89
+   ],
+   [
+    "2026-10-20",
+    781.97
+   ],
+   [
+    "2026-10-21",
+    792.76
+   ],
+   [
+    "2026-10-22",
+    764.1
+   ],
+   [
+    "2026-10-23",
+    751.69
+   ],
+   [
+    "2026-10-26",
+    727.21
+   ],
+   [
+    "2026-10-27",
+    743.83
+   ],
+   [
+    "2026-10-28",
+    771.28
+   ],
+   [
+    "2026-10-29",
+    753.23
+   ],
+   [
+    "2026-10-30",
+    724.38
+   ],
+   [
+    "2026-11-02",
+    734.36
+   ],
+   [
+    "2026-11-03",
+    704.39
+   ],
+   [
+    "2026-11-04",
+    714.95
+   ],
+   [
+    "2026-11-05",
+    678.41
+   ],
+   [
+    "2026-11-06",
+    644.27
+   ],
+   [
+    "2026-11-09",
+    638.97
+   ],
+   [
+    "2026-11-10",
+    667.61
+   ],
+   [
+    "2026-11-11",
+    705.1
+   ],
+   [
+    "2026-11-12",
+    696.53
+   ],
+   [
+    "2026-11-13",
+    699.66
+   ],
+   [
+    "2026-11-16",
+    665.65
+   ],
+   [
+    "2026-11-17",
+    650.06
+   ],
+   [
+    "2026-11-18",
+    662.81
+   ],
+   [
+    "2026-11-19",
+    684.81
+   ],
+   [
+    "2026-11-20",
+    645.68
+   ],
+   [
+    "2026-11-23",
+    635.45
+   ],
+   [
+    "2026-11-24",
+    665.88
+   ],
+   [
+    "2026-11-25",
+    650.64
+   ],
+   [
+    "2026-11-26",
+    655.71
+   ],
+   [
+    "2026-11-27",
+    708.99
+   ],
+   [
+    "2026-11-30",
+    736.55
+   ],
+   [
+    "2026-12-01",
+    731.72
+   ],
+   [
+    "2026-12-02",
+    732.2
+   ],
+   [
+    "2026-12-03",
+    756.13
+   ],
+   [
+    "2026-12-04",
+    711.39
+   ],
+   [
+    "2026-12-07",
+    707.27
+   ],
+   [
+    "2026-12-08",
+    729.53
+   ],
+   [
+    "2026-12-09",
+    724.63
+   ],
+   [
+    "2026-12-10",
+    733.78
+   ],
+   [
+    "2026-12-11",
+    707.88
+   ],
+   [
+    "2026-12-14",
+    734.17
+   ],
+   [
+    "2026-12-15",
+    740.52
+   ],
+   [
+    "2026-12-16",
+    732.52
+   ],
+   [
+    "2026-12-17",
+    743.46
+   ],
+   [
+    "2026-12-18",
+    746.92
+   ]
+  ],
+  "kosdaq_60d": -0.10684348356392082,
+  "kosdaq_crash": false,
+  "kosdaq_date": "2026-12-18",
+  "kosdaq_last": 746.92,
+  "recent_below_offer_close": 6,
+  "recent_n": 10,
+  "regime_kosdaq": "약세장",
+  "regime_kospi": "약세장",
+  "regime_note": "20일 +15.7% 반등 중이지만 아직 120일 평균선 아래라 약세장으로 분류",
+  "retail_comp_med": 1001.23,
+  "retail_comp_med_by_score": {
+   "-1": 75.07,
+   "-2": 13.26,
+   "-3": 57.15,
+   "-4": 2.4,
+   "0": 100.41,
+   "1": 21.3,
+   "10": 2316.11,
+   "2": 19.69,
+   "3": 111.97,
+   "4": 459.06,
+   "5": 678.45,
+   "6": 968.46,
+   "7": 1311.65,
+   "8": 1430.78,
+   "9": 1922.75
+  },
+  "weak_regime": true
+ },
+ "max_score": 10,
+ "model": {
+  "auc_big": 0.924,
+  "auc_loss": 0.875,
+  "n_train": 543,
+  "retail_resid": 1.062268
+ },
+ "pb_sub": "토스증권 1분봉 · 현행 제도 2023.06~2026.12 상장 254건 · 공모가 대비, 비용 제외 · 트레일링은 보수 체결(발동 봉의 스톱가와 종가 중 낮은 값)",
+ "pb_table": [
+  {
+   "em": true,
+   "mean": 0.866557,
+   "median": 0.698214,
+   "name": "동시호가 전량 (시초가)",
+   "p10": -0.078729,
+   "win": 0.834646
+  },
+  {
+   "em": false,
+   "mean": 0.892336,
+   "median": 0.718315,
+   "name": "09:01 전량",
+   "p10": -0.061519,
+   "win": 0.84252
+  },
+  {
+   "em": false,
+   "mean": 0.875587,
+   "median": 0.712793,
+   "name": "09:05 전량",
+   "p10": -0.125443,
+   "win": 0.826772
+  },
+  {
+   "em": false,
+   "mean": 0.877453,
+   "median": 0.693358,
+   "name": "09:10 전량",
+   "p10": -0.122716,
+   "win": 0.826772
+  },
+  {
+   "em": false,
+   "mean": 0.855162,
+   "median": 0.685913,
+   "name": "09:30 전량",
+   "p10": -0.128386,
+   "win": 0.830709
+  },
+  {
+   "em": false,
+   "mean": 0.859759,
+   "median": 0.688823,
+   "name": "10:00 전량",
+   "p10": -0.157487,
+   "win": 0.818898
+  },
+  {
+   "em": false,
+   "mean": 0.816562,
+   "median": 0.62425,
+   "name": "13:00 전량",
+   "p10": -0.188,
+   "win": 0.791339
+  },
+  {
+   "em": false,
+   "mean": 0.861217,
+   "median": 0.694583,
+   "name": "고점 대비 −3% 트레일링 (보수 체결)",
+   "p10": -0.099286,
+   "win": 0.826772
+  },
+  {
+   "em": false,
+   "mean": 0.85831,
+   "median": 0.687131,
+   "name": "고점 대비 −5% 트레일링 (보수 체결)",
+   "p10": -0.10056,
+   "win": 0.826772
+  },
+  {
+   "em": false,
+   "mean": 0.862433,
+   "median": 0.709943,
+   "name": "절반 시초가 + 절반 −5% 트레일링",
+   "p10": -0.094939,
+   "win": 0.830709
+  },
+  {
+   "em": false,
+   "mean": 0.644575,
+   "median": 0.392986,
+   "name": "종가까지 보유",
+   "p10": -0.267839,
+   "win": 0.744094
+  }
+ ],
+ "playbook": {
+  "high_time": [
+   [
+    "첫 2분",
+    0.393701
+   ],
+   [
+    "09:02~04",
+    0.082677
+   ],
+   [
+    "09:04~09",
+    0.07874
+   ],
+   [
+    "09:09~29",
+    0.106299
+   ],
+   [
+    "09:29~59",
+    0.086614
+   ],
+   [
+    "10~12시",
+    0.066929
+   ],
+   [
+    "12시 이후",
+    0.185039
+   ]
+  ]
+ },
+ "recent": [
+  {
+   "comp": 74.28,
+   "date": "12/18",
+   "lockup": null,
+   "name": "다비오",
+   "offer": 10000.0,
+   "r_close1": 1.7999999999999998,
+   "r_open": 0.5129999999999999,
+   "score": -1
+  },
+  {
+   "comp": 933.57,
+   "date": "12/11",
+   "lockup": 1.78,
+   "name": "엔키화이트햇",
+   "offer": 16500.0,
+   "r_close1": 2.393939393939394,
+   "r_open": 1.4333333333333331,
+   "score": 5
+  },
+  {
+   "comp": 173.42,
+   "date": "11/30",
+   "lockup": 0.57,
+   "name": "유캐스트",
+   "offer": 19000.0,
+   "r_close1": -0.2794736842105263,
+   "r_open": -0.2605263157894737,
+   "score": 1
+  },
+  {
+   "comp": 187.1,
+   "date": "11/24",
+   "lockup": null,
+   "name": "엠비디",
+   "offer": 7000.0,
+   "r_close1": -0.3957142857142857,
+   "r_open": -0.1528571428571428,
+   "score": -1
+  },
+  {
+   "comp": 1051.38,
+   "date": "11/20",
+   "lockup": 4.16,
+   "name": "하나에어로다이내믹스",
+   "offer": 5700.0,
+   "r_close1": 0.06140350877192979,
+   "r_open": 0.7771929824561403,
+   "score": 6
+  },
+  {
+   "comp": 871.74,
+   "date": "11/18",
+   "lockup": 1.13,
+   "name": "에이엘로봇",
+   "offer": 17600.0,
+   "r_close1": -0.24318181818181817,
+   "r_open": -0.14204545454545459,
+   "score": 4
+  },
+  {
+   "comp": 1201.81,
+   "date": "11/17",
+   "lockup": 5.62,
+   "name": "옵토닉스",
+   "offer": 12000.0,
+   "r_close1": 0.5141666666666667,
+   "r_open": 1.5833333333333335,
+   "score": 7
+  },
+  {
+   "comp": 1163.35,
+   "date": "11/16",
+   "lockup": 7.21,
+   "name": "영광와이케이엠씨",
+   "offer": 11000.0,
+   "r_close1": -0.1636363636363637,
+   "r_open": 0.47,
+   "score": 7
+  },
+  {
+   "comp": 66.58,
+   "date": "11/12",
+   "lockup": 0.06,
+   "name": "넥스아이",
+   "offer": 8000.0,
+   "r_close1": -0.39875000000000005,
+   "r_open": -0.04749999999999999,
+   "score": -2
+  },
+  {
+   "comp": 152.36,
+   "date": "11/11",
+   "lockup": 0.03,
+   "name": "바로팜",
+   "offer": 16400.0,
+   "r_close1": -0.28170731707317076,
+   "r_open": -0.024390243902439046,
+   "score": 1
+  },
+  {
+   "comp": 840.86,
+   "date": "11/10",
+   "lockup": 16.61,
+   "name": "동원파츠",
+   "offer": 26500.0,
+   "r_close1": 0.10943396226415092,
+   "r_open": 0.9283018867924528,
+   "score": 6
+  },
+  {
+   "comp": 630.1,
+   "date": "11/04",
+   "lockup": 0.24,
+   "name": "이에스티",
+   "offer": 12400.0,
+   "r_close1": -0.19838709677419353,
+   "r_open": 0.28145161290322585,
+   "score": 4
+  }
+ ],
+ "regime": {
+  "crash": {
+   "5점 이하": {
+    "c20_med": -0.183855,
+    "close_win": 0.1875,
+    "loss": 0.8125,
+    "n": 32,
+    "open_mean": 0.039528,
+    "open_med": 0.0,
+    "open_win": 0.4375
+   },
+   "6~7점": {
+    "c20_med": 0.01215,
+    "close_win": 0.923077,
+    "loss": 0.076923,
+    "n": 26,
+    "open_mean": 0.682497,
+    "open_med": 0.550019,
+    "open_win": 1.0
+   },
+   "8점+": {
+    "c20_med": 0.264729,
+    "close_win": 0.944444,
+    "loss": 0.055556,
+    "n": 18,
+    "open_mean": 1.024722,
+    "open_med": 0.99183,
+    "open_win": 1.0
+   },
+   "all": {
+    "c20_med": -0.080442,
+    "close_win": 0.618421,
+    "loss": 0.381579,
+    "n": 76,
+    "open_mean": 0.492826,
+    "open_med": 0.348247,
+    "open_win": 0.763158
+   }
+  },
+  "cross": [
+   {
+    "c20_med": 0.313707,
+    "close_win": 0.858974,
+    "kosdaq": "강세장",
+    "kospi": "강세장",
+    "loss": 0.141026,
+    "n": 156,
+    "open_mean": 0.857858,
+    "open_med": 0.782,
+    "open_win": 0.897436
+   },
+   {
+    "c20_med": 0.330357,
+    "close_win": 0.866667,
+    "kosdaq": "횡보",
+    "kospi": "강세장",
+    "loss": 0.133333,
+    "n": 45,
+    "open_mean": 0.680025,
+    "open_med": 0.65,
+    "open_win": 0.866667
+   },
+   {
+    "c20_med": 0.32883,
+    "close_win": 0.717391,
+    "kosdaq": "강세장",
+    "kospi": "횡보",
+    "loss": 0.282609,
+    "n": 46,
+    "open_mean": 0.618308,
+    "open_med": 0.805556,
+    "open_win": 0.804348
+   },
+   {
+    "c20_med": 0.138889,
+    "close_win": 0.78125,
+    "kosdaq": "횡보",
+    "kospi": "횡보",
+    "loss": 0.208333,
+    "n": 96,
+    "open_mean": 0.644561,
+    "open_med": 0.415065,
+    "open_win": 0.8125
+   },
+   {
+    "c20_med": -0.019493,
+    "close_win": 0.689655,
+    "kosdaq": "약세장",
+    "kospi": "횡보",
+    "loss": 0.293103,
+    "n": 58,
+    "open_mean": 0.542105,
+    "open_med": 0.328551,
+    "open_win": 0.741379
+   },
+   {
+    "c20_med": -0.077273,
+    "close_win": 0.730769,
+    "kosdaq": "횡보",
+    "kospi": "약세장",
+    "loss": 0.269231,
+    "n": 26,
+    "open_mean": 0.615327,
+    "open_med": 0.400902,
+    "open_win": 0.807692
+   },
+   {
+    "c20_med": -0.110588,
+    "close_win": 0.612069,
+    "kosdaq": "약세장",
+    "kospi": "약세장",
+    "loss": 0.37931,
+    "n": 116,
+    "open_mean": 0.403871,
+    "open_med": 0.286037,
+    "open_win": 0.698276
+   }
+  ]
+ },
+ "rules": {
+  "_설명": "보드 규칙의 단일 출처. scripts/update.py 와 template.html(화면 계산)이 모두 이 파일을 쓴다. 숫자를 바꾸면 시험(tests)이 기준 결과와 달라졌다고 알려 준다.",
+  "cost": {
+   "sell_tax": 0.0022,
+   "sub_fee": 2000
+  },
+  "hot5": {
+   "default": 0.3,
+   "min_n": 3,
+   "window": 5
+  },
+  "money": {
+   "_설명": "비례·마통 판단(T004). 약세장(청약 마감 시점) 마통 금지, 일반청약 경쟁률이 실제로 나오기 전에는 카드 자동 판단 보류(계산기에 직접 넣으면 판단), 환불일을 모르면 이자 일수 4일.",
+   "loan_days_default": 4,
+   "loan_in_weak": false,
+   "loan_needs_actual_comp": true
+  },
+  "regime": {
+   "_설명": "약세장 단일 기준(T003 GU3=D2). 보드·화면·연구 통계(ipo/export_base.py)가 함께 읽는다. 코스닥 지수만 쓴다.",
+   "crash_days": 20,
+   "crash_le": -0.1,
+   "index": "KOSDAQ",
+   "ma_days": 120,
+   "min_weak_peer_n": 20,
+   "mom_days": 60,
+   "weak_rule": "종가<ma_days 평균 & mom_days 수익률<0, 또는 crash_days 수익률<=crash_le"
+  },
+  "retail_model": {
+   "_설명": "일반청약 경쟁률 추정 exp(b0 + Σ계수×값), log_comp=log1p(기관경쟁률), log_amt=log1p(공모금액 백만원). ipo/build_board.py 와 같은 회귀를 2026-12-20 ipo/data/ipo_panel.csv(현행 제도 257건)로 다시 적합한 원값",
+   "b0": -1.569629844273643,
+   "fitted": "2026-12-20",
+   "hot5": 0.4886950093019906,
+   "lockup": 0.012066543333747692,
+   "log_amt": -0.027559062194114203,
+   "log_comp": 1.169496503735184,
+   "n": 257,
+   "resid_sd": 1.0607278347138591,
+   "transform": "log1p"
+  },
+  "score": {
+   "_설명": "각 표는 [문턱, 점수] 를 큰 문턱부터. 값이 문턱 이상인 첫 줄의 점수, 없으면 0",
+   "amount_large": -1,
+   "amount_large_min_mn": 100000,
+   "amount_small": 1,
+   "amount_small_max_mn": 30000,
+   "cold": -1,
+   "cold_below": 0.2,
+   "hot": 1,
+   "hot_min": 0.6,
+   "inst_comp": [
+    [
+     1000,
+     3
+    ],
+    [
+     500,
+     2
+    ],
+    [
+     200,
+     1
+    ]
+   ],
+   "lockup": [
+    [
+     20,
+     4
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "max": 10,
+   "offer_at_or_above_top": 1,
+   "offer_below_low": -2
+  },
+  "sell": {
+   "_설명": "상장일 매도(T004 GU1=전량 동시호가). 받은 주식 전량을 장전 동시호가로 내 시초가 하나로 판다. 트레일링은 쓰지 않는다. deadline 은 미체결분 정리 시각.",
+   "deadline": "09:30",
+   "mode": "open_all"
+  },
+  "subscribe": {
+   "eq_shares": 10,
+   "min_score": 6,
+   "prop_min_normal": 8,
+   "prop_min_weak": 9
+  },
+  "track_signal": {
+   "_설명": "봉인 성적표 실패 신호(T003 GU2). 청약 마감 시점 봉인 판단으로 청약한 종목의 비용 후 1주 시초가 손실 비율.",
+   "review_loss_rate": 0.1,
+   "review_n": 30,
+   "warn_loss_rate": 0.15,
+   "warn_n": 20
+  },
+  "version": 4
+ },
+ "sample": {
+  "B": 262,
+  "from": "2023-06-29",
+  "to": "2026-12-11",
+  "weak": 121
+ },
+ "score_tbl": [
+  {
+   "all": {
+    "close_loss": 0.022222,
+    "close_win": 0.977778,
+    "n": 45,
+    "open_mean": 1.693736,
+    "open_med": 1.571429,
+    "open_p10": 0.760804,
+    "open_p25": 0.98366,
+    "open_p75": 2.418182,
+    "open_p90": 3.0,
+    "open_win": 1.0
+   },
+   "bucket": "9+",
+   "weak": {
+    "close_loss": 0.0,
+    "close_win": 1.0,
+    "n": 5,
+    "open_mean": 1.276767,
+    "open_med": 1.571429,
+    "open_p10": 0.578363,
+    "open_p25": 0.717647,
+    "open_p75": 1.78125,
+    "open_p90": 1.8093,
+    "open_win": 1.0
+   }
+  },
+  {
+   "all": {
+    "close_loss": 0.088235,
+    "close_win": 0.911765,
+    "n": 34,
+    "open_mean": 1.250889,
+    "open_med": 1.138333,
+    "open_p10": 0.45861,
+    "open_p25": 0.690181,
+    "open_p75": 1.783333,
+    "open_p90": 2.313269,
+    "open_win": 1.0
+   },
+   "bucket": "8",
+   "weak": {
+    "close_loss": 0.142857,
+    "close_win": 0.857143,
+    "n": 7,
+    "open_mean": 1.045538,
+    "open_med": 0.68913,
+    "open_p10": 0.525647,
+    "open_p25": 0.618,
+    "open_p75": 1.390145,
+    "open_p90": 2.119866,
+    "open_win": 1.0
+   }
+  },
+  {
+   "all": {
+    "close_loss": 0.141026,
+    "close_win": 0.858974,
+    "n": 78,
+    "open_mean": 0.886028,
+    "open_med": 0.741971,
+    "open_p10": 0.294643,
+    "open_p25": 0.439033,
+    "open_p75": 1.186728,
+    "open_p90": 1.975812,
+    "open_win": 0.948718
+   },
+   "bucket": "6-7",
+   "weak": {
+    "close_loss": 0.225806,
+    "close_win": 0.774194,
+    "n": 31,
+    "open_mean": 0.809664,
+    "open_med": 0.666667,
+    "open_p10": 0.248,
+    "open_p25": 0.34,
+    "open_p75": 1.002612,
+    "open_p90": 2.035714,
+    "open_win": 0.935484
+   }
+  },
+  {
+   "all": {
+    "close_loss": 0.322581,
+    "close_win": 0.645161,
+    "n": 31,
+    "open_mean": 0.633541,
+    "open_med": 0.328571,
+    "open_p10": -0.038462,
+    "open_p25": 0.178116,
+    "open_p75": 1.169297,
+    "open_p90": 1.75,
+    "open_win": 0.806452
+   },
+   "bucket": "5",
+   "weak": {
+    "close_loss": 0.363636,
+    "close_win": 0.590909,
+    "n": 22,
+    "open_mean": 0.608977,
+    "open_med": 0.296813,
+    "open_p10": -0.034615,
+    "open_p25": 0.057059,
+    "open_p75": 1.134126,
+    "open_p90": 1.588333,
+    "open_win": 0.772727
+   }
+  },
+  {
+   "all": {
+    "close_loss": 0.567568,
+    "close_win": 0.432432,
+    "n": 74,
+    "open_mean": 0.231772,
+    "open_med": 0.021344,
+    "open_p10": -0.174398,
+    "open_p25": -0.116151,
+    "open_p75": 0.371676,
+    "open_p90": 0.893213,
+    "open_win": 0.527027
+   },
+   "bucket": "≤4",
+   "weak": {
+    "close_loss": 0.607143,
+    "close_win": 0.392857,
+    "n": 56,
+    "open_mean": 0.256981,
+    "open_med": -0.000312,
+    "open_p10": -0.173801,
+    "open_p25": -0.120088,
+    "open_p75": 0.389176,
+    "open_p90": 1.012045,
+    "open_win": 0.464286
+   }
+  }
+ ],
+ "seal_list": [
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "피지티",
+   "net_open_1sh": null,
+   "no": "2363",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-27"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "범한메카텍(구.두산메카텍)",
+   "net_open_1sh": null,
+   "no": "2364",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-26"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "씨아이에스케미칼",
+   "net_open_1sh": null,
+   "no": "2348",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-22"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "이나인페이",
+   "net_open_1sh": null,
+   "no": "2361",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-20"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "태석광학",
+   "net_open_1sh": null,
+   "no": "2360",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-19"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "제이앤티지",
+   "net_open_1sh": null,
+   "no": "2366",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-14"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-24",
+   "name": "제논",
+   "net_open_1sh": null,
+   "no": "2341",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-15"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-23",
+   "name": "엠디에스코리아",
+   "net_open_1sh": null,
+   "no": "2362",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-15"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-22",
+   "name": "데스틴파워",
+   "net_open_1sh": null,
+   "no": "2356",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-14"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-21",
+   "name": "인터엑스",
+   "net_open_1sh": null,
+   "no": "2353",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-10"
+  }
+ ],
+ "sell_tbl": [
+  {
+   "mean": 0.861521,
+   "median": 0.68913,
+   "n": 257.0,
+   "name": "A 시초가 전량매도",
+   "p10": -0.070129,
+   "win": 0.832685
+  },
+  {
+   "mean": 0.64352,
+   "median": 0.388889,
+   "n": 257.0,
+   "name": "B 첫날 종가매도",
+   "p10": -0.266929,
+   "win": 0.743191
+  },
+  {
+   "mean": 0.752521,
+   "median": 0.543667,
+   "n": 257.0,
+   "name": "C 시초가 50%+종가 50%",
+   "p10": -0.157948,
+   "win": 0.809339
+  },
+  {
+   "mean": 0.790554,
+   "median": 0.565948,
+   "n": 257.0,
+   "name": "D 시초가+5% 지정가→미체결 종가",
+   "p10": -0.11485,
+   "win": 0.828794
+  },
+  {
+   "mean": 0.758412,
+   "median": 0.502778,
+   "n": 257.0,
+   "name": "D 시초가+10% 지정가→미체결 종가",
+   "p10": -0.18744,
+   "win": 0.797665
+  },
+  {
+   "mean": 0.686904,
+   "median": 0.451429,
+   "n": 257.0,
+   "name": "D 시초가+20% 지정가→미체결 종가",
+   "p10": -0.239253,
+   "win": 0.782101
+  },
+  {
+   "mean": 0.674033,
+   "median": 0.4024,
+   "n": 257.0,
+   "name": "D 시초가+30% 지정가→미체결 종가",
+   "p10": -0.257865,
+   "win": 0.754864
+  },
+  {
+   "mean": 0.709783,
+   "median": 0.415152,
+   "n": 250.0,
+   "name": "E 2일차 시가매도",
+   "p10": -0.261508,
+   "win": 0.744
+  },
+  {
+   "mean": 0.521721,
+   "median": 0.267692,
+   "n": 249.0,
+   "name": "F 5일차 종가",
+   "p10": -0.342475,
+   "win": 0.670683
+  },
+  {
+   "mean": 0.325795,
+   "median": 0.074667,
+   "n": 241.0,
+   "name": "G 20일차 종가(≈1개월 확약해제 직전)",
+   "p10": -0.424167,
+   "win": 0.543568
+  },
+  {
+   "mean": 0.282828,
+   "median": -0.021667,
+   "n": 229.0,
+   "name": "H 60일차 종가(≈3개월)",
+   "p10": -0.484345,
+   "win": 0.497817
+  },
+  {
+   "mean": 0.241425,
+   "median": -0.058507,
+   "n": 220.0,
+   "name": "I 120일차 종가(≈6개월)",
+   "p10": -0.507659,
+   "win": 0.486364
+  },
+  {
+   "mean": 0.181714,
+   "median": -0.248495,
+   "n": 188.0,
+   "name": "J 250일차 종가(≈1년)",
+   "p10": -0.637,
+   "win": 0.382979
+  },
+  {
+   "mean": 0.859615,
+   "median": 0.7,
+   "n": 253.0,
+   "name": "K 시초가≤공모가면 5일 보유, 아니면 시초가",
+   "p10": -0.234036,
+   "win": 0.869565
+  },
+  {
+   "mean": 0.846575,
+   "median": 0.713636,
+   "n": 257.0,
+   "name": "L 시초가<+30%면 종가, 아니면 시초가",
+   "p10": -0.253263,
+   "win": 0.785992
+  },
+  {
+   "mean": 0.775191,
+   "median": 0.443478,
+   "n": 257.0,
+   "name": "M 시초가≥+100%면 시초가, 아니면 종가",
+   "p10": -0.266929,
+   "win": 0.743191
+  }
+ ],
+ "spac": {
+  "open_mean": 0.366,
+  "open_med": 0.074,
+  "open_win": 0.866
+ },
+ "stats_asof": "2026-12-11",
+ "stats_meta": {
+  "basis": "현행 제도(B_60-400)·비스팩·비리츠, 청약 마감 시점 점수(hot5 는 마감일 이전 상장만), 약세 = rules.json regime 을 마감일 직전 코스닥에 적용",
+  "intraday": "pb_table·intra_b·dayone·timeline·playbook: 현행 제도 분봉, 청약 마감 시점 점수, 상장일 약세, 매도는 rules.json sell(전량 동시호가), 트레일링은 보수 체결 비교용",
+  "kept": {
+   "regime.cross": "연구용 국면표(ipo/regime.py) 그대로",
+   "sell_tbl": "일봉 보유기간 표(현행 제도) 그대로"
+  },
+  "panel_sha": "bcc162c66fea",
+  "rules_regime": {
+   "_설명": "약세장 단일 기준(T003 GU3=D2). 보드·화면·연구 통계(ipo/export_base.py)가 함께 읽는다. 코스닥 지수만 쓴다.",
+   "crash_days": 20,
+   "crash_le": -0.1,
+   "index": "KOSDAQ",
+   "ma_days": 120,
+   "min_weak_peer_n": 20,
+   "mom_days": 60,
+   "weak_rule": "종가<ma_days 평균 & mom_days 수익률<0, 또는 crash_days 수익률<=crash_le"
+  },
+  "script": "ipo/export_base.py",
+  "script_sha": "480f9ad8b758"
+ },
+ "timeline": [
+  [
+   "전날",
+   "받은 주식은 점수·시장과 관계없이 다음 날 장전 동시호가에 전량 팝니다."
+  ],
+  [
+   "08:30",
+   "장전 동시호가 시작. 예상체결가보다 2~3호가 낮은 지정가로 내도 체결은 하나의 시초가로 됩니다."
+  ],
+  [
+   "09:00",
+   "시초가 결정. 청약 대상 155건의 동시호가 매도 평균 +119%, 하위 10% +34%."
+  ],
+  [
+   "09:00~02",
+   "장중 최고가의 39%가 첫 2분에 나오지만, 추적 매도는 체결이 조금만 불리해져도 시초가보다 낫지 않아 쓰지 않습니다."
+  ],
+  [
+   "09:30",
+   "동시호가에서 체결되지 않은 물량이 있으면 이때까지 정리합니다."
+  ],
+  [
+   "15:30",
+   "종가까지 들고 가면 청약 대상 평균 +119%가 +88%로 줄었습니다."
+  ]
+ ],
+ "track_record": {
+  "봉인_제외": 1,
+  "상장_직전_기준": {
+   "미채점": 0,
+   "봉인_놓침": 0,
+   "청약_손실": 0,
+   "청약_손익합_1주": 0.0,
+   "청약_이익": 0,
+   "청약_최악_1주": null,
+   "패스_손실피함": 0,
+   "패스_이익놓침": 0,
+   "확정": 0
+  },
+  "시초가만": 0,
+  "실패_신호": {
+   "기준": "20건↑ 손실 15% 초과 주의, 30건↑ 10% 초과 재검토",
+   "단계": "표본 부족",
+   "손실률": null,
+   "청약_n": 0
+  },
+  "점검": {
+   "다음_점검_청약_n": 30,
+   "주기_청약_n": 30
+  },
+  "청약_마감_기준": {
+   "미채점": 0,
+   "봉인_놓침": 0,
+   "청약_손실": 0,
+   "청약_손익합_1주": 0.0,
+   "청약_이익": 0,
+   "청약_최악_1주": null,
+   "패스_손실피함": 0,
+   "패스_이익놓침": 0,
+   "확정": 0
+  }
+ },
+ "updated_at": "2026-12-20 16:00",
+ "warnings": []
+}

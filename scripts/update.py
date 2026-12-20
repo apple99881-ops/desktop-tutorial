@@ -9,8 +9,12 @@ data/base.json(고정 통계) + template.html 로 index.html 을 다시 만든�
   python3 scripts/update.py            # 실제 수집
   IPO_FIXTURE_DIR=dir python3 ...      # 저장해 둔 페이지로 시험
   IPO_TODAY=2026-11-17                 # 기준일 고정(시험용)
+  IPO_NOW="2026-11-17 09:00"           # 갱신 시각 고정(시험용)
+  IPO_OUT_DIR=dir                      # 결과(index.html·data/*.json)를 이 폴더에 씀. 이전 보드·기록도 여기서 읽음
+  IPO_RECORD_DIR=dir                   # 실제 수집한 원본 페이지를 시험용 이름으로 저장
 """
 import datetime as dt
+import gzip
 import html
 import json
 import math
@@ -27,8 +31,12 @@ BASE38 = "https://www.38.co.kr/html/fund/index.htm"
 FCHART = "https://fchart.stock.naver.com/sise.nhn?symbol={}&timeframe=day&count=300&requestType=0"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
 FIX = os.environ.get("IPO_FIXTURE_DIR")
-# 일반청약 경쟁률 추정식(기존 모형 계수, 절편은 기존 산출값에서 역산)
-RC = {"b0": -1.5432, "log_comp": 1.167, "lockup": 0.012, "hot5": 0.492, "log_amt": -0.029}
+REC = os.environ.get("IPO_RECORD_DIR")
+OUT = os.environ.get("IPO_OUT_DIR") or ROOT  # 결과를 쓰는 곳(운영은 저장소 자체)
+# 규칙(점수 문턱·청약·매도·비용·경쟁률 추정 계수)은 data/rules.json 한 곳에서만 정한다
+with open(os.path.join(ROOT, "data", "rules.json"), encoding="utf8") as _f:
+    RULES = json.load(_f)
+RC = RULES["retail_model"]
 
 
 def log(*a):
@@ -53,7 +61,13 @@ def fixture_name(url):
 def fetch(url, enc="euc-kr"):
     if FIX:
         path = os.path.join(FIX, fixture_name(url))
-        return open(path, "rb").read().decode(enc, "replace") if os.path.exists(path) else None
+        if os.path.exists(path + ".gz"):
+            with gzip.open(path + ".gz", "rb") as f:
+                return f.read().decode(enc, "replace")
+        if not os.path.exists(path):
+            return None
+        with open(path, "rb") as f:
+            return f.read().decode(enc, "replace")
     ctx = ssl.create_default_context()
     if "38.co.kr" in url:
         ctx.set_ciphers("DEFAULT:!DH:!DHE")  # 서버의 약한 DH 키를 피한다(인증서 검증은 유지)
@@ -61,7 +75,12 @@ def fetch(url, enc="euc-kr"):
     for i in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30, context=ctx) as r:
-                return r.read().decode(enc, "replace")
+                raw = r.read()
+            if REC:
+                os.makedirs(REC, exist_ok=True)
+                with gzip.open(os.path.join(REC, fixture_name(url) + ".gz"), "wb", compresslevel=9) as f:
+                    f.write(raw)
+            return raw.decode(enc, "replace")
         except Exception as e:  # noqa: BLE001
             err = e
             time.sleep(2 + 3 * i)
@@ -131,6 +150,16 @@ def list_rows(kind, pages):
 
 
 # ---------------------------------------------------------------- 종목 상세
+def is_konex(name, market=None):
+    """코넥스 직상장은 과거 통계 표본 밖이라 채점·시장분위기에서 뺀다(코넥스에서 코스닥으로 옮기는 이전상장은 일반 종목)."""
+    return "코넥스" in (market or "") or bool(re.search(r"\(코넥스\)\s*$", name or ""))
+
+
+def is_reit(name):
+    """리츠는 과거 통계(연구 엔진)에서 뺐으므로 채점·시장분위기에서도 뺀다."""
+    return bool(re.search(r"리츠|REIT", name or "", re.I))
+
+
 def parse_detail(no, doc):
     R = [c for _, c in table_rows(doc, False)]
 
@@ -151,6 +180,8 @@ def parse_detail(no, doc):
     if not it["name"]:
         return None
     it["spac"] = "스팩" in it["name"]
+    it["reit"] = is_reit(it["name"])
+    it["konex"] = is_konex(it["name"], it.get("market"))
     it["sales_mn"] = num(get("매출액"))
     it["net_income_mn"] = num(get("순이익"))
     it["total_shares_offer"] = num(get("총공모주식수"))
@@ -257,15 +288,21 @@ def parse_detail(no, doc):
 
 
 # ---------------------------------------------------------------- 점수
+def step(table, v):
+    """[[문턱, 점수], ...](큰 문턱부터)에서 v 가 넘는 첫 점수, 없으면 0"""
+    return next((p for t, p in table if v >= t), 0)
+
+
 def score_parts(it, comp, lock, offer, hot5):
+    S = RULES["score"]
     amt = (it["total_shares_offer"] * offer / 1e6) if it.get("total_shares_offer") else (it.get("amount_mn") or 0)
     lock = lock or 0
     return {
-        "확약률": 4 if lock >= 20 else 3 if lock >= 10 else 2 if lock >= 5 else 1 if lock >= 1 else 0,
-        "기관경쟁률": 3 if comp >= 1000 else 2 if comp >= 500 else 1 if comp >= 200 else 0,
-        "공모가 위치": 1 if offer >= it["band_hi"] else (-2 if offer < it["band_lo"] else 0),
-        "공모규모": 1 if amt <= 30000 else (-1 if amt >= 100000 else 0),
-        "시장분위기(직전5건)": 1 if hot5 >= 0.6 else (-1 if hot5 < 0.2 else 0),
+        "확약률": step(S["lockup"], lock),
+        "기관경쟁률": step(S["inst_comp"], comp),
+        "공모가 위치": S["offer_at_or_above_top"] if offer >= it["band_hi"] else (S["offer_below_low"] if offer < it["band_lo"] else 0),
+        "공모규모": S["amount_small"] if amt <= S["amount_small_max_mn"] else (S["amount_large"] if amt >= S["amount_large_min_mn"] else 0),
+        "시장분위기": 0 if hot5 is None else (S["hot"] if hot5 >= S["hot_min"] else (S["cold"] if hot5 < S["cold_below"] else 0)),
     }
 
 
@@ -283,15 +320,15 @@ def finish_item(it, today, hot5):
         it["stage"] = "수요예측 대기"
     it["score"] = it["score_parts"] = None
     flags = []
-    if it["spac"]:
+    if it["spac"] or it["reit"] or it.get("konex"):
         it["flags"] = flags
         return it
     if it["inst_comp"] and it["offer"] and it["band_hi"] and it["band_lo"]:
         it["score_parts"] = score_parts(it, it["inst_comp"], it["lockup"], it["offer"], hot5)
         it["score"] = sum(it["score_parts"].values())
         if it["amount_mn"]:
-            x = (RC["b0"] + RC["log_comp"] * math.log(it["inst_comp"]) + RC["lockup"] * (it["lockup"] or 0)
-                 + RC["hot5"] * hot5 + RC["log_amt"] * math.log(it["amount_mn"]))
+            x = (RC["b0"] + RC["log_comp"] * math.log1p(it["inst_comp"]) + RC["lockup"] * (it["lockup"] or 0)
+                 + RC["hot5"] * hot5 + RC["log_amt"] * math.log1p(it["amount_mn"]))
             it["retail_comp_pred"] = round(math.exp(x), 1)
     elif it["band_hi"] and it["band_lo"]:
         cols = [("1% 미만", 0.5), ("1~5%", 3), ("5~10%", 7.5), ("10~20%", 15), ("20% 이상", 25)]
@@ -331,7 +368,7 @@ def finish_item(it, today, hot5):
 # 38커뮤니케이션은 공모를 철회한 종목을 설명 없이 일정표에서 지운다.
 # 그래서 직전 보드에 있던 종목이 사라지면 DART 기타법인 공시 목록에서 철회신고서를 찾아 이유를 붙인다.
 DART_LIST = "https://dart.fss.or.kr/dsac001/mainG.do?selectDate={}&currentPage={}"
-EVENTS = os.path.join(ROOT, "data", "events.json")
+EVENTS = os.path.join(OUT, "data", "events.json")
 GONE_KEEP_DAYS = 14     # 철회·사라짐을 보드에 남겨 두는 기간
 CHANGE_KEEP_DAYS = 7    # 일정 변경 표시를 남겨 두는 기간
 _dart_days = {}
@@ -392,7 +429,8 @@ def find_withdrawal(name, start, end):
 
 def load_events():
     try:
-        ev = json.load(open(EVENTS, encoding="utf8"))
+        with open(EVENTS, encoding="utf8") as f:
+            ev = json.load(f)
     except Exception:
         ev = {}
     return {"gone": ev.get("gone", []), "changes": ev.get("changes", [])}
@@ -400,7 +438,8 @@ def load_events():
 
 def prev_board():
     try:
-        s = open(os.path.join(ROOT, "index.html"), encoding="utf8").read()
+        with open(os.path.join(OUT, "index.html"), encoding="utf8") as f:
+            s = f.read()
         m = re.search(r'<script id="data" type="application/json">(.*?)</script>', s, re.S)
         return json.loads(m.group(1)) if m else {}
     except Exception as e:  # noqa: BLE001
@@ -428,12 +467,12 @@ def track_events(items, listed_nos, today):
                            "sub_start": p.get("sub_start"), "sub_end": p.get("sub_end")})
     for g in ev["gone"]:
         if g.get("kind") != "철회" or not g.get("date"):
-            since = pdate(g["since"]) or today
+            since = pdate(g.get("since")) or today
             hit = find_withdrawal(g["name"], max(since - dt.timedelta(days=7), today - dt.timedelta(days=GONE_KEEP_DAYS + 7)), today)
             if hit and (hit.get("date") or g.get("kind") != "철회"):
                 g.update(hit)
                 log("DART 철회 확인:", g["name"], hit)
-    ev["gone"] = [g for g in ev["gone"] if g["no"] not in cur and (today - pdate(g["since"])).days <= GONE_KEEP_DAYS]
+    ev["gone"] = [g for g in ev["gone"] if g["no"] not in cur and (today - (pdate(g.get("since")) or today)).days <= GONE_KEEP_DAYS]
 
     for no, it in cur.items():
         p = prev_items.get(no)
@@ -442,11 +481,10 @@ def track_events(items, listed_nos, today):
             if not any(c["no"] == no and c["to"] == ch["to"] for c in ev["changes"]):
                 ev["changes"].append(ch)
                 log("일정 변경:", it["name"], ch["from"], "→", ch["to"])
-    ev["changes"] = [c for c in ev["changes"] if c["no"] in cur and (today - pdate(c["since"])).days <= CHANGE_KEEP_DAYS]
+    ev["changes"] = [c for c in ev["changes"] if c["no"] in cur and (today - (pdate(c.get("since")) or today)).days <= CHANGE_KEEP_DAYS]
     for c in ev["changes"]:
         cur[c["no"]]["changed"] = c
-    json.dump(ev, open(EVENTS, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    return ev
+    return ev  # 저장은 main 끝에서 다른 결과물과 함께 한다
 
 
 # ---------------------------------------------------------------- 시장
@@ -461,18 +499,314 @@ def index_series(symbol):
     return out
 
 
-def regime_of(series):
-    """강세장: 종가>120일선 & 60일 수익률>0 / 약세장: 종가<120일선 & 60일 수익률<0 / 그 외 횡보. 급락: 20일 수익률 −10% 이하."""
+def regime_of(series, G=None):
+    """rules.json regime 기준. 강세장: 종가>평균선 & 모멘텀>0 / 약세장: 종가<평균선 & 모멘텀<0 / 그 외 횡보.
+    급락: crash_days 수익률 <= crash_le. 보드 약세 모드(weak) = 약세장 또는 급락."""
+    G = G or RULES["regime"]
     c = [v for _, v in series]
-    last, ma = c[-1], sum(c[-120:]) / len(c[-120:])
-    r20, r60 = last / c[-21] - 1, last / c[-61] - 1
+    n_ma, n_mo, n_cr = G["ma_days"], G["mom_days"], G["crash_days"]
+    last, ma = c[-1], sum(c[-n_ma:]) / len(c[-n_ma:])
+    r20, r60 = last / c[-(n_cr + 1)] - 1, last / c[-(n_mo + 1)] - 1
     state = "강세장" if last > ma and r60 > 0 else "약세장" if last < ma and r60 < 0 else "횡보"
-    return {"state": state, "r20": r20, "r60": r60, "ma120": ma, "crash": r20 <= -0.10}
+    crash = r20 <= G["crash_le"]
+    return {"state": state, "r20": r20, "r60": r60, "ma120": ma, "crash": crash, "weak": state == "약세장" or crash}
+
+
+def regime_note(r):
+    """판정과 최근 흐름이 엇갈릴 때 화면에 붙일 설명. 판정 기준 자체는 바꾸지 않는다(과거 통계가 이 기준으로 나뉘어 있음)."""
+    if r["state"] == "약세장" and r["r20"] >= 0.10:
+        return f"20일 {r['r20'] * 100:+.1f}% 반등 중이지만 아직 120일 평균선 아래라 약세장으로 분류"
+    if r["state"] == "강세장" and r["r20"] <= -0.10:
+        return f"20일 {r['r20'] * 100:+.1f}% 급락 중이지만 아직 120일 평균선 위라 강세장으로 분류"
+    return None
+
+
+# ---------------------------------------------------------------- AI 토론방용 요약
+# 토론방의 AI(클로드 코드·제미나이 CLI)가 HTML을 뜯지 않고 바로 읽을 수 있게, 보드와 같은 판단을 사람이 읽는 JSON으로 남긴다.
+def pct_s(v, d=0):
+    return None if v is None else f"{v * 100:+.{d}f}%"
+
+
+def prop_min_of(weak):
+    sub = RULES["subscribe"]
+    return sub["prop_min_weak"] if weak else sub["prop_min_normal"]
+
+
+def verdict_of(it, prop_min):
+    mn = RULES["subscribe"]["min_score"]
+    if it.get("spac"):
+        return "패스", "스팩은 1주 수익이 청약수수료보다 작음"
+    if it.get("reit"):
+        return "패스", "리츠는 과거 통계 표본 밖이라 채점하지 않음"
+    if it.get("konex"):
+        return "패스", "코넥스 상장은 과거 통계 표본 밖이라 채점하지 않음"
+    s = it.get("score")
+    if s is not None:
+        if s >= prop_min:
+            return "균등+비례 청약", f"{s}점 (비례는 {prop_min}점부터)"
+        if s >= mn:
+            return "균등만 청약", f"{s}점 ({mn}점 이상)"
+        return "패스", f"{s}점 ({mn}점 미만)"
+    if it.get("offer") and it.get("band_lo") and it["offer"] < it["band_lo"]:
+        return "패스", "공모가가 희망가 하단 아래로 확정"
+    return "결과 대기", "수요예측 결과 공시 전"
+
+
+def write_board_json(data, today):
+    m, weak = data["market"], data["market"]["weak_regime"]
+    prop_min = prop_min_of(weak)
+    sub, sell, S = RULES["subscribe"], RULES["sell"], RULES["score"]
+    mn = sub["min_score"]
+    items = []
+    for it in data["items"]:
+        v, why = verdict_of(it, prop_min)
+        L = pdate(it.get("listing"))
+        items.append({
+            "종목": it["name"], "번호": it["no"], "시장": it.get("market"), "단계": it.get("stage"),
+            "결론": v, "이유": why, "점수": it.get("score"), "점수내역": it.get("score_parts"),
+            "기관경쟁률": it.get("inst_comp"), "확약률%": it.get("lockup"), "공모가": it.get("offer"),
+            "희망가": [it.get("band_lo"), it.get("band_hi")], "일반경쟁률": it.get("retail_comp"),
+            "수요예측": [it.get("fcst_start"), it.get("fcst_end")], "청약": [it.get("sub_start"), it.get("sub_end")],
+            "환불": it.get("refund"), "상장": it.get("listing"), "상장까지_일": (L - today).days if L else None,
+            "증권사": [u["broker"] for u in it.get("underwriters", [])], "업종": it.get("sector"),
+            "주의": [f[1] for f in it.get("flags", [])], "일정변경": it.get("changed"),
+        })
+    track, tally = [], {"수익": 0, "손실": 0, "손실 피함": 0, "수익 놓침": 0, "미채점": 0}
+    for r in data["recent"]:
+        scored = r.get("score") is not None
+        took = scored and r["score"] >= mn
+        win = (r.get("r_open") or 0) > 0
+        res = "미채점" if not scored else ("수익" if win else "손실") if took else ("수익 놓침" if win else "손실 피함")
+        tally[res] += 1
+        track.append({"상장": r["date"], "종목": r["name"], "점수": r.get("score"),
+                      "보드판정": "미채점" if not scored else "청약" if took else "패스",
+                      "시초가": pct_s(r.get("r_open")), "첫날종가": pct_s(r.get("r_close1")), "결과": res})
+    board = {
+        "기준시각": data["updated_at"],
+        "설명": "공모주 당일매도 보드의 현재 판단. 보드 화면(index.html)과 같은 규칙으로 계산했다. 투자 권유가 아니다.",
+        "시장": {"코스닥": m["kosdaq_last"], "기준일": m["kosdaq_date"], "20일": pct_s(m["kosdaq_20d"], 1),
+               "60일": pct_s(m.get("kosdaq_60d"), 1), "코스피_판정": m["regime_kospi"], "코스닥_판정": m["regime_kosdaq"],
+               "보드_모드": f"{'약세장' if weak else '보통장'} 모드 (비례 청약 {prop_min}점부터)", "참고": m.get("regime_note"),
+               "직전5건_시초가_평균": pct_s(m["hot5"]),
+               "최근_첫날종가_공모가_아래": f"{m['recent_below_offer_close']}/{m['recent_n']}건"},
+        "전략": {"청약": f"{mn}점 이상만. {mn}~{sub['prop_min_normal'] - 1}점은 균등 최소({sub['eq_shares']}주)만",
+               "비례": f"{prop_min}점 이상. 마통은 약세장 금지, 일반청약 경쟁률 확정 전 보류, 그 외 나쁜 경우(하위 10%) 수익으로 이자를 넘길 때만",
+               "매도": f"상장일 장전 동시호가에 전량(시초가 단일가). 미체결분은 {sell['deadline']} 전 정리. 트레일링 없음",
+               "점수": f"확약률 0~{S['lockup'][0][1]} + 기관경쟁률 0~{S['inst_comp'][0][1]} + 공모가 위치 {S['offer_below_low']}~{S['offer_at_or_above_top']}"
+                     f" + 공모규모 {S['amount_large']}~{S['amount_small']} + 직전 {RULES['hot5']['window']}건 분위기 {S['cold']}~{S['hot']} (최대 {S['max']}점)",
+               "통계_기준일": data.get("stats_asof")},
+        "종목": items,
+        "철회": data.get("gone", []),
+        "최근상장_검증": track, "검증_요약": tally,
+        "수집_경고": data.get("warnings", []),
+        "봉인_성적표": data.get("track_record"),
+        "출처": "38커뮤니케이션(일정·수요예측·청약), DART(철회), 네이버 금융 차트(지수). 과거 통계는 data/base.json",
+    }
+    return board
+
+
+# ---------------------------------------------------------------- 예측 봉인
+# 보드가 상장 전에 낸 판단을 남겨 두고 실제 결과와 맞춰 본다(사후 재계산이 아닌 실전 성적표).
+# 시점 1(at_sub): 청약 마감일까지 갱신, 마감 다음 실행에서 잠금
+# 시점 2(pre_listing): 청약 마감 뒤 ~ 상장일 09:00 전까지 갱신, 그 뒤 잠금. 놓치면 missed
+# 잠긴 시점은 다시 쓰지 않는다. 결과는 상장일 장중엔 시초가만(open_only), 장 마감 뒤(16시)나 다음 날 확정(final)
+PRED = os.path.join(OUT, "data", "predictions.json")
+PRED_VERSION = 1
+SEAL_OPEN_HOUR = 9     # 상장일 이 시각 전까지 시점 2 갱신
+CLOSE_FINAL_HOUR = 16  # 상장일 이 시각부터 종가를 확정으로 본다
+
+
+def rules_hash():
+    import hashlib
+    return hashlib.sha256(json.dumps(RULES, ensure_ascii=False, sort_keys=True).encode("utf8")).hexdigest()[:12]
+
+
+def load_preds():
+    try:
+        with open(PRED, encoding="utf8") as f:
+            p = json.load(f)
+        if isinstance(p.get("items"), dict):
+            return p
+    except FileNotFoundError:
+        pass
+    except Exception as e:  # noqa: BLE001
+        sys.exit(f"predictions.json 을 읽지 못했습니다({e!r}). 봉인 기록 보호를 위해 멈춥니다.")
+    return {"version": PRED_VERSION, "items": {}}
+
+
+def snapshot(it, market, now):
+    prop_min = prop_min_of(market["weak_regime"])
+    v, why = verdict_of(it, prop_min)
+    return {"sealed_at": now.strftime("%Y-%m-%d %H:%M"), "rules_version": RULES.get("version"), "rules_hash": rules_hash(),
+            "stage": it.get("stage"), "verdict": v, "reason": why, "score": it.get("score"), "score_parts": it.get("score_parts"),
+            "offer": it.get("offer"), "inst_comp": it.get("inst_comp"), "lockup": it.get("lockup"),
+            "retail_comp": it.get("retail_comp"), "retail_comp_pred": it.get("retail_comp_pred"),
+            "hot5": market.get("hot5"), "weak_regime": market.get("weak_regime"), "flags": [f[1] for f in it.get("flags", [])]}
+
+
+def net_1sh(offer, r):
+    """1주 배정·매도 시 비용 후 손익(원): 매도세는 매도금액 기준, 청약수수료 1건"""
+    if offer is None or r is None:
+        return None
+    c = RULES["cost"]
+    return round(offer * r - offer * (1 + r) * c["sell_tax"] - c["sub_fee"], 1)
+
+
+def seal_predictions(preds, items, listed, gone, market, today, now):
+    P = preds["items"]
+    for it in items:
+        rec = P.setdefault(it["no"], {"no": it["no"], "name": it["name"], "status": "active",
+                                      "at_sub": None, "pre_listing": None, "locked": []})
+        if "result" in rec or rec.get("status") != "active":
+            continue
+        rec.update(name=it["name"], market=it.get("market"), sub_end=it.get("sub_end"), listing=it.get("listing"))
+        ex = "스팩" if it.get("spac") else "리츠" if it.get("reit") else "코넥스" if it.get("konex") else None
+        if ex:   # 상장 결과 목록에서 빠지는 종목이라 봉인하지 않는다(영구 '결과 대기' 방지, T005 G2·G10)
+            rec["status"], rec["excluded"] = "excluded", f"{ex}는 성적표 대상이 아님"
+            continue
+        se, L = pdate(it.get("sub_end")), pdate(it.get("listing"))
+        snap = snapshot(it, market, now)
+        if "at_sub" not in rec["locked"]:
+            if se is None or today <= se:
+                rec["at_sub"] = snap
+            else:
+                rec["locked"].append("at_sub")
+                rec["at_sub_missed"] = rec["at_sub"] is None
+        if "at_sub" in rec["locked"] and "pre_listing" not in rec["locked"]:
+            before = L is None or today < L or (today == L and now.hour < SEAL_OPEN_HOUR)
+            if before:
+                rec["pre_listing"] = snap
+            else:
+                rec["locked"].append("pre_listing")
+                rec["pre_listing_missed"] = rec["pre_listing"] is None
+    gone_no = {g["no"]: g for g in gone if g.get("kind") == "철회"}
+    for no, rec in P.items():
+        if rec.get("status") != "active":
+            continue
+        x = listed.get(no)
+        if x:
+            for st in ("at_sub", "pre_listing"):
+                if st not in rec["locked"]:
+                    rec["locked"].append(st)
+                    rec[st + "_missed"] = rec[st] is None
+            final = x["r_close1"] is not None and (x["d"] < today or (x["d"] == today and now.hour >= CLOSE_FINAL_HOUR))
+            res = rec.get("result") or {}
+            if res.get("state") == "final":
+                continue
+            rec["result"] = {"state": "final" if final else "open_only", "listing": x["d"].isoformat(), "offer": x["offer"],
+                             "r_open": round(x["r_open"], 6), "r_close1": round(x["r_close1"], 6) if final else None,
+                             "net_open_1sh": net_1sh(x["offer"], x["r_open"]),
+                             "net_close_1sh": net_1sh(x["offer"], x["r_close1"]) if final else None,
+                             "recorded_at": now.strftime("%Y-%m-%d %H:%M")}
+            rec["listing"] = x["d"].strftime("%Y.%m.%d")
+        elif no in gone_no:
+            rec["status"] = "withdrawn"
+            rec["withdrawn"] = {k: gone_no[no].get(k) for k in ("date", "rcp")}
+    preds["version"] = PRED_VERSION
+    return preds
+
+
+def _track_block(preds, stage):
+    """한 봉인 시점(stage) 기준 성적. 승패는 비용 후 1주 손익(시초가 매도)."""
+    t = {"확정": 0, "청약_이익": 0, "청약_손실": 0, "패스_손실피함": 0, "패스_이익놓침": 0, "미채점": 0, "봉인_놓침": 0,
+         "청약_손익합_1주": 0.0, "청약_최악_1주": None}
+    for rec in preds["items"].values():
+        res = rec.get("result")
+        if not res or res["state"] != "final":
+            continue
+        t["확정"] += 1
+        snap = rec.get(stage)
+        if not snap:
+            t["봉인_놓침"] += 1
+            continue
+        v = snap.get("verdict")
+        win = (res.get("net_open_1sh") or 0) > 0
+        if v in ("균등만 청약", "균등+비례 청약"):
+            t["청약_이익" if win else "청약_손실"] += 1
+            w = res.get("net_open_1sh") or 0
+            t["청약_손익합_1주"] = round(t["청약_손익합_1주"] + w, 1)
+            t["청약_최악_1주"] = w if t["청약_최악_1주"] is None else min(t["청약_최악_1주"], w)
+        elif v == "패스":
+            t["패스_이익놓침" if win else "패스_손실피함"] += 1
+        else:
+            t["미채점"] += 1
+    return t
+
+
+def track_signal(block):
+    """실패 신호(rules.json track_signal): 청약 마감 시점 기준 청약 종목의 비용 후 손실 비율."""
+    G = RULES["track_signal"]
+    n = block["청약_이익"] + block["청약_손실"]
+    rate = block["청약_손실"] / n if n else None
+    if n >= G["review_n"] and rate > G["review_loss_rate"]:
+        lv = "재검토"
+    elif n >= G["warn_n"] and rate > G["warn_loss_rate"]:
+        lv = "주의"
+    elif n < G["warn_n"]:
+        lv = "표본 부족"
+    else:
+        lv = "정상"
+    return {"단계": lv, "청약_n": n, "손실률": rate,
+            "기준": f"{G['warn_n']}건↑ 손실 {G['warn_loss_rate']:.0%} 초과 주의, {G['review_n']}건↑ {G['review_loss_rate']:.0%} 초과 재검토"}
+
+
+def track_record(preds):
+    """봉인 성적표: 청약 판단 시점(at_sub)과 상장 직전(pre_listing)을 따로 센다. 실패 신호는 청약 마감 기준."""
+    sub = _track_block(preds, "at_sub")
+    return {"청약_마감_기준": sub, "상장_직전_기준": _track_block(preds, "pre_listing"),
+            "시초가만": sum(1 for r in preds["items"].values() if (r.get("result") or {}).get("state") == "open_only"),
+            "실패_신호": track_signal(sub), "봉인_제외": sum(1 for r in preds["items"].values() if r.get("status") == "excluded"),
+            "점검": {"주기_청약_n": CHECK_EVERY, "다음_점검_청약_n": (track_signal(sub)["청약_n"] // CHECK_EVERY + 1) * CHECK_EVERY}}
+
+
+CHECK_EVERY = 30   # T004: 봉인 청약 30건마다 성적과 규칙을 다시 본다
+
+
+def _verdict(snap):
+    return (snap or {}).get("verdict")
+
+
+def seal_list(preds, n=50):
+    """화면 성적표용 최근 봉인 목록(공개 저장소에 그대로 나가는 값만)."""
+    rows = []
+    for rec in preds["items"].values():
+        if rec.get("status") == "excluded":
+            continue
+        res = rec.get("result") or {}
+        rows.append({"no": rec["no"], "name": rec.get("name"), "status": rec.get("status"),
+                     "listing": res.get("listing") or (rec.get("listing") or "").replace(".", "-") or None,
+                     "sub_end": (rec.get("sub_end") or "").replace(".", "-") or None,
+                     "at_sub": _verdict(rec.get("at_sub")), "at_sub_score": (rec.get("at_sub") or {}).get("score"),
+                     "at_sub_missed": bool(rec.get("at_sub_missed")), "pre_listing": _verdict(rec.get("pre_listing")),
+                     "state": res.get("state"), "r_open": res.get("r_open"), "net_open_1sh": res.get("net_open_1sh")})
+    rows.sort(key=lambda r: (r["listing"] or r["sub_end"] or "9999"), reverse=True)
+    return rows[:n]
+
+
+# ---------------------------------------------------------------- 저장
+def write_all(files):
+    """임시 파일에 먼저 모두 쓴 뒤 os.replace 로 바꾼다."""
+    tmps = []
+    try:
+        for rel, text in files.items():
+            path = os.path.join(OUT, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf8", newline="\n") as f:
+                f.write(text)
+            tmps.append((tmp, path))
+    except Exception:
+        for tmp, _ in tmps:
+            os.remove(tmp)
+        raise
+    for tmp, path in tmps:
+        os.replace(tmp, path)
 
 
 # ---------------------------------------------------------------- 실행
 def main():
-    now = dt.datetime.now(KST)
+    now = dt.datetime.strptime(os.environ["IPO_NOW"], "%Y-%m-%d %H:%M").replace(tzinfo=KST) if os.environ.get("IPO_NOW") \
+        else dt.datetime.now(KST)
     today = pdate(os.environ.get("IPO_TODAY")) or now.date()
     base = json.load(open(os.path.join(ROOT, "data", "base.json"), encoding="utf8"))
 
@@ -484,7 +818,8 @@ def main():
     r1 = {no: c for no, c in list_rows("r1", [1, 2, 3])}
     nw = list_rows("nw", [1, 2])
     # 청약이 끝난 지 3주 넘은 종목은 이미 상장했으므로 상세를 읽지 않는다
-    sched = [(no, c) for no, c in list_rows("k", [1, 2]) if (prange(c[1])[1] - today).days >= -21] + list_rows("r", [1])
+    sched = [(no, c) for no, c in list_rows("k", [1, 2])
+             if prange(c[1])[1] and (prange(c[1])[1] - today).days >= -21] + list_rows("r", [1])
     if not nw or not sched:
         sys.exit("일정 목록을 받지 못했습니다. index.html 을 바꾸지 않습니다.")
 
@@ -492,20 +827,23 @@ def main():
     listed = []
     for no, c in nw:
         d, offer, opn = pdate(c[1]), num(c[4]), num(c[6])
-        if "스팩" in c[0] or not d or d > today or not offer or not opn:
+        if "스팩" in c[0] or is_reit(c[0]) or is_konex(c[0]) or not d or d > today or not offer or not opn:
             continue
         cl = num(c[8]) if len(c) > 8 and re.fullmatch(r"[\d,]+", c[8] or "") else None
         listed.append({"no": no, "name": re.sub(r"\((유가|코스닥)\)$", "", c[0]), "d": d, "offer": offer,
                        "r_open": opn / offer - 1, "r_close1": (cl / offer - 1) if cl else None})
-    listed.sort(key=lambda x: x["d"], reverse=True)
-    if len(listed) < 5:
-        sys.exit("최근 상장 실적이 5건 미만입니다. index.html 을 바꾸지 않습니다.")
+    listed.sort(key=lambda x: (x["d"], x["no"]), reverse=True)
+    if len([x for x in listed if x["d"] < today]) < 5:
+        sys.exit("오늘 이전 상장 실적이 5건 미만입니다. index.html 을 바꾸지 않습니다.")
 
-    def hot_at(i):
-        seg = listed[i:i + 5]
-        return sum(x["r_open"] for x in seg) / len(seg) if len(seg) >= 3 else 0.3
+    H5 = RULES["hot5"]
 
-    hot5 = hot_at(0)
+    def hot_before(d):
+        """d 보다 앞선 날 상장한 종목만으로 직전 window 건 평균(연구 패널과 같은 정의, 같은 날 상장 제외)."""
+        seg = [x for x in listed if x["d"] < d][:H5["window"]]
+        return sum(x["r_open"] for x in seg) / len(seg) if len(seg) >= H5["min_n"] else H5["default"]
+
+    hot5 = hot_before(today)
     recent = []
     for i, x in enumerate(listed[:12]):
         row = {"name": x["name"], "date": f"{x['d'].month:02d}/{x['d'].day:02d}", "offer": x["offer"], "comp": None,
@@ -516,7 +854,7 @@ def main():
             row["comp"], row["lockup"] = comp, num(c[6])
             if comp and len(band) >= 2:
                 fake = {"total_shares_offer": None, "amount_mn": num(c[4]), "band_lo": band[0], "band_hi": band[1]}
-                row["score"] = sum(score_parts(fake, comp, row["lockup"], x["offer"], hot_at(i + 1)).values())
+                row["score"] = sum(score_parts(fake, comp, row["lockup"], x["offer"], hot_before(x["d"])).values())
         recent.append(row)
     closed = [x for x in listed if x["r_close1"] is not None][:10]
 
@@ -525,12 +863,14 @@ def main():
     for no, c in sched + [(no, c) for no, c in nw if (pdate(c[1]) or today) >= today]:
         if no not in nos:
             nos.append(no)
-    items, fail = [], 0
+    items, fail, failed = [], 0, []
+    names = {no: re.sub(r"\((유가|코스닥)\)$", "", c[0]) for no, c in sched + nw if c}
     for no in nos:
         doc = fetch(f"{BASE38}?o=v&no={no}")
         it = parse_detail(no, doc) if doc else None
         if not it or not it["band_hi"] or not it["underwriters"]:
             fail += 1
+            failed.append({"no": no, "name": names.get(no), "why": "페이지 없음" if not doc else "상세 해석 실패"})
             log("상세 해석 실패:", no)
             continue
         L, se = pdate(it["listing"]), pdate(it["sub_end"])
@@ -539,7 +879,7 @@ def main():
         items.append(finish_item(it, today, hot5))
         if not FIX:
             time.sleep(0.4)
-    if not items or (not FIX and fail > len(nos) / 2):
+    if not items or fail > len(nos) / 2:
         sys.exit(f"종목 상세를 충분히 받지 못했습니다({fail}/{len(nos)} 실패). index.html 을 바꾸지 않습니다.")
     far = dt.date(2999, 1, 1)
     items.sort(key=lambda it: (pdate(it["listing"]) or far, pdate(it["sub_start"]) or far))
@@ -554,17 +894,33 @@ def main():
     m.update(kosdaq_last=kq[-1][1], kosdaq_date=kq[-1][0], kosdaq_20d=rq["r20"], kosdaq_5d=kq[-1][1] / kq[-6][1] - 1,
              kosdaq_60=[list(x) for x in kq[-60:]], hot5=hot5, recent_n=len(closed),
              recent_below_offer_close=sum(1 for x in closed if x["r_close1"] < 0),
-             regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["state"] == "약세장" or rq["crash"]))
+             regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["weak"]),
+             kosdaq_60d=rq["r60"], regime_note=regime_note(rq), kosdaq_crash=bool(rq["crash"]))
     data["market"], data["recent"], data["items"] = m, recent, items
+    preds = seal_predictions(load_preds(), items, {x["no"]: x for x in listed}, ev["gone"], m, today, now)
+    data["track_record"] = track_record(preds)
+    data["seal_list"] = seal_list(preds)
+    data["rules"] = RULES  # 화면 계산도 같은 규칙을 쓴다
+    # 조용한 누락 방지: 상세를 못 읽은 종목이 1건이라도 있으면 화면·board.json 에 경고
+    data["warnings"] = ([{"kind": "상세 실패", "text": f"종목 {fail}/{len(nos)}건의 상세를 읽지 못해 보드에서 빠졌습니다",
+                          "items": failed}] if failed else [])
 
-    tpl = open(os.path.join(ROOT, "template.html"), encoding="utf8").read()
+    with open(os.path.join(ROOT, "template.html"), encoding="utf8") as f:
+        tpl = f.read()
     if tpl.count("/*DATA*/") != 1:
         sys.exit("template.html 에 /*DATA*/ 자리가 정확히 하나 있어야 합니다.")
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = "<!doctype html>\n<html lang=\"ko\"><head><meta charset=\"utf-8\">" \
            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"></head><body>\n" \
            + tpl.replace("/*DATA*/", blob) + "\n</body></html>\n"
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf8").write(page)
+    board = write_board_json(data, today)
+    # 모든 결과물을 메모리에서 다 만든 뒤 한꺼번에 바꾼다(중간 실패로 일부만 바뀌는 일 방지)
+    write_all({
+        "index.html": page,
+        os.path.join("data", "board.json"): json.dumps(board, ensure_ascii=False, indent=1),
+        os.path.join("data", "events.json"): json.dumps(ev, ensure_ascii=False, indent=1),
+        os.path.join("data", "predictions.json"): json.dumps(preds, ensure_ascii=False, indent=1, sort_keys=True),
+    })
     log(f"완료: 종목 {len(items)}개(상세 실패 {fail}) · 최근 상장 {len(recent)}건 · 코스닥 {kq[-1]} · "
         f"{'약세장' if m['weak_regime'] else '보통장'} 모드 · hot5 {hot5:.3f}")
     for it in items:
