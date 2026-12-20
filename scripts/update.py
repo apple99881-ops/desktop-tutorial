@@ -660,6 +660,10 @@ def seal_predictions(preds, items, listed, gone, market, today, now):
         if "result" in rec or rec.get("status") != "active":
             continue
         rec.update(name=it["name"], market=it.get("market"), sub_end=it.get("sub_end"), listing=it.get("listing"))
+        ex = "스팩" if it.get("spac") else "리츠" if it.get("reit") else "코넥스" if it.get("konex") else None
+        if ex:   # 상장 결과 목록에서 빠지는 종목이라 봉인하지 않는다(영구 '결과 대기' 방지, T005 G2·G10)
+            rec["status"], rec["excluded"] = "excluded", f"{ex}는 성적표 대상이 아님"
+            continue
         se, L = pdate(it.get("sub_end")), pdate(it.get("listing"))
         snap = snapshot(it, market, now)
         if "at_sub" not in rec["locked"]:
@@ -704,7 +708,8 @@ def seal_predictions(preds, items, listed, gone, market, today, now):
 
 def _track_block(preds, stage):
     """한 봉인 시점(stage) 기준 성적. 승패는 비용 후 1주 손익(시초가 매도)."""
-    t = {"확정": 0, "청약_이익": 0, "청약_손실": 0, "패스_손실피함": 0, "패스_이익놓침": 0, "미채점": 0, "봉인_놓침": 0}
+    t = {"확정": 0, "청약_이익": 0, "청약_손실": 0, "패스_손실피함": 0, "패스_이익놓침": 0, "미채점": 0, "봉인_놓침": 0,
+         "청약_손익합_1주": 0.0, "청약_최악_1주": None}
     for rec in preds["items"].values():
         res = rec.get("result")
         if not res or res["state"] != "final":
@@ -718,6 +723,9 @@ def _track_block(preds, stage):
         win = (res.get("net_open_1sh") or 0) > 0
         if v in ("균등만 청약", "균등+비례 청약"):
             t["청약_이익" if win else "청약_손실"] += 1
+            w = res.get("net_open_1sh") or 0
+            t["청약_손익합_1주"] = round(t["청약_손익합_1주"] + w, 1)
+            t["청약_최악_1주"] = w if t["청약_최악_1주"] is None else min(t["청약_최악_1주"], w)
         elif v == "패스":
             t["패스_이익놓침" if win else "패스_손실피함"] += 1
         else:
@@ -747,7 +755,32 @@ def track_record(preds):
     sub = _track_block(preds, "at_sub")
     return {"청약_마감_기준": sub, "상장_직전_기준": _track_block(preds, "pre_listing"),
             "시초가만": sum(1 for r in preds["items"].values() if (r.get("result") or {}).get("state") == "open_only"),
-            "실패_신호": track_signal(sub)}
+            "실패_신호": track_signal(sub), "봉인_제외": sum(1 for r in preds["items"].values() if r.get("status") == "excluded"),
+            "점검": {"주기_청약_n": CHECK_EVERY, "다음_점검_청약_n": (track_signal(sub)["청약_n"] // CHECK_EVERY + 1) * CHECK_EVERY}}
+
+
+CHECK_EVERY = 30   # T004: 봉인 청약 30건마다 성적과 규칙을 다시 본다
+
+
+def _verdict(snap):
+    return (snap or {}).get("verdict")
+
+
+def seal_list(preds, n=50):
+    """화면 성적표용 최근 봉인 목록(공개 저장소에 그대로 나가는 값만)."""
+    rows = []
+    for rec in preds["items"].values():
+        if rec.get("status") == "excluded":
+            continue
+        res = rec.get("result") or {}
+        rows.append({"no": rec["no"], "name": rec.get("name"), "status": rec.get("status"),
+                     "listing": res.get("listing") or (rec.get("listing") or "").replace(".", "-") or None,
+                     "sub_end": (rec.get("sub_end") or "").replace(".", "-") or None,
+                     "at_sub": _verdict(rec.get("at_sub")), "at_sub_score": (rec.get("at_sub") or {}).get("score"),
+                     "at_sub_missed": bool(rec.get("at_sub_missed")), "pre_listing": _verdict(rec.get("pre_listing")),
+                     "state": res.get("state"), "r_open": res.get("r_open"), "net_open_1sh": res.get("net_open_1sh")})
+    rows.sort(key=lambda r: (r["listing"] or r["sub_end"] or "9999"), reverse=True)
+    return rows[:n]
 
 
 # ---------------------------------------------------------------- 저장
@@ -866,6 +899,7 @@ def main():
     data["market"], data["recent"], data["items"] = m, recent, items
     preds = seal_predictions(load_preds(), items, {x["no"]: x for x in listed}, ev["gone"], m, today, now)
     data["track_record"] = track_record(preds)
+    data["seal_list"] = seal_list(preds)
     data["rules"] = RULES  # 화면 계산도 같은 규칙을 쓴다
     # 조용한 누락 방지: 상세를 못 읽은 종목이 1건이라도 있으면 화면·board.json 에 경고
     data["warnings"] = ([{"kind": "상세 실패", "text": f"종목 {fail}/{len(nos)}건의 상세를 읽지 못해 보드에서 빠졌습니다",

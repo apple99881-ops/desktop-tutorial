@@ -312,31 +312,15 @@
    "sub_end": "2027.01.26"
   },
   "2365": {
-   "at_sub": {
-    "flags": [],
-    "hot5": 0.4620285714285714,
-    "inst_comp": null,
-    "lockup": null,
-    "offer": null,
-    "reason": "스팩은 1주 수익이 청약수수료보다 작음",
-    "retail_comp": null,
-    "retail_comp_pred": null,
-    "rules_hash": "ae07d98c4b36",
-    "rules_version": 4,
-    "score": null,
-    "score_parts": null,
-    "sealed_at": "2026-12-20 16:00",
-    "stage": "수요예측 대기",
-    "verdict": "패스",
-    "weak_regime": true
-   },
+   "at_sub": null,
+   "excluded": "스팩는 성적표 대상이 아님",
    "listing": null,
    "locked": [],
    "market": "코스닥",
    "name": "BNK스팩4호",
    "no": "2365",
    "pre_listing": null,
-   "status": "active",
+   "status": "excluded",
    "sub_end": "2027.01.12"
   },
   "2366": {

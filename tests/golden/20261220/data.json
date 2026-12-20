@@ -2522,6 +2522,148 @@
    }
   }
  ],
+ "seal_list": [
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "피지티",
+   "net_open_1sh": null,
+   "no": "2363",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-27"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "범한메카텍(구.두산메카텍)",
+   "net_open_1sh": null,
+   "no": "2364",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-26"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "씨아이에스케미칼",
+   "net_open_1sh": null,
+   "no": "2348",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-22"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "이나인페이",
+   "net_open_1sh": null,
+   "no": "2361",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-20"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "태석광학",
+   "net_open_1sh": null,
+   "no": "2360",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-19"
+  },
+  {
+   "at_sub": "결과 대기",
+   "at_sub_missed": false,
+   "at_sub_score": null,
+   "listing": null,
+   "name": "제이앤티지",
+   "net_open_1sh": null,
+   "no": "2366",
+   "pre_listing": null,
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2027-01-14"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-24",
+   "name": "제논",
+   "net_open_1sh": null,
+   "no": "2341",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-15"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-23",
+   "name": "엠디에스코리아",
+   "net_open_1sh": null,
+   "no": "2362",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-15"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-22",
+   "name": "데스틴파워",
+   "net_open_1sh": null,
+   "no": "2356",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-14"
+  },
+  {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "at_sub_score": null,
+   "listing": "2026-12-21",
+   "name": "인터엑스",
+   "net_open_1sh": null,
+   "no": "2353",
+   "pre_listing": "패스",
+   "r_open": null,
+   "state": null,
+   "status": "active",
+   "sub_end": "2026-12-10"
+  }
+ ],
  "sell_tbl": [
   {
    "mean": 0.861521,
@@ -2706,11 +2848,14 @@
   ]
  ],
  "track_record": {
+  "봉인_제외": 1,
   "상장_직전_기준": {
    "미채점": 0,
    "봉인_놓침": 0,
    "청약_손실": 0,
+   "청약_손익합_1주": 0.0,
    "청약_이익": 0,
+   "청약_최악_1주": null,
    "패스_손실피함": 0,
    "패스_이익놓침": 0,
    "확정": 0
@@ -2722,11 +2867,17 @@
    "손실률": null,
    "청약_n": 0
   },
+  "점검": {
+   "다음_점검_청약_n": 30,
+   "주기_청약_n": 30
+  },
   "청약_마감_기준": {
    "미채점": 0,
    "봉인_놓침": 0,
    "청약_손실": 0,
+   "청약_손익합_1주": 0.0,
    "청약_이익": 0,
+   "청약_최악_1주": null,
    "패스_손실피함": 0,
    "패스_이익놓침": 0,
    "확정": 0

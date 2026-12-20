@@ -112,6 +112,26 @@ class Seal(unittest.TestCase):
         run(p, [], at("2026-12-17"), listed={"9001": x})
         self.assertEqual(U.track_record(p)["청약_마감_기준"]["봉인_놓침"], 1)
 
+    def test_spac_reit_konex_excluded(self):
+        p = {"version": 1, "items": {}}
+        run(p, [item(spac=True), dict(item(reit=True), no="9002"), dict(item(konex=True), no="9003")], at("2026-12-09"))
+        self.assertEqual({r["status"] for r in p["items"].values()}, {"excluded"})
+        self.assertEqual(U.track_record(p)["봉인_제외"], 3)
+        self.assertEqual(U.seal_list(p), [])
+
+    def test_totals_and_list(self):
+        p = {"version": 1, "items": {}}
+        run(p, [item(score=7)], at("2026-12-09"))
+        x = {"no": "9001", "d": dt.date(2026, 12, 16), "offer": 10000, "r_open": 0.5, "r_close1": 0.3}
+        run(p, [], at("2026-12-17"), listed={"9001": x})
+        t = U.track_record(p)
+        b = t["청약_마감_기준"]
+        self.assertAlmostEqual(b["청약_손익합_1주"], 10000 * 0.5 - 15000 * 0.0022 - 2000, places=0)
+        self.assertEqual(b["청약_최악_1주"], b["청약_손익합_1주"])
+        self.assertEqual(t["점검"]["다음_점검_청약_n"], 30)
+        row = U.seal_list(p)[0]
+        self.assertEqual((row["at_sub"], row["state"], row["listing"]), ("균등만 청약", "final", "2026-12-16"))
+
     def test_withdrawn(self):
         p = {"version": 1, "items": {}}
         run(p, [item()], at("2026-12-09"))
