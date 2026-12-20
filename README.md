@@ -10,7 +10,10 @@
 | `index.html` | 완성된 보드. 자동 생성되므로 직접 고치지 않습니다 |
 | `template.html` | 화면과 계산 로직. 디자인·규칙을 바꾸려면 이 파일을 고칩니다 |
 | `data/base.json` | 과거 통계(점수별 승률, 매도 방법별 성과 등). 고정값 |
-| `scripts/update.py` | 38커뮤니케이션(일정·수요예측 결과·종목 상세)과 네이버 차트(지수)를 읽어 `index.html` 생성 |
+| `scripts/update.py` | 38커뮤니케이션(일정·수요예측 결과·종목 상세), DART(철회), 네이버 차트(지수)를 읽어 `index.html`과 `data/board.json` 생성 |
+| `data/board.json` | AI가 바로 읽는 현재 판단 요약(시장·종목별 결론·철회·최근 상장 검증). 자동 생성 |
+| `data/events.json` | 공모 철회와 청약일 변경 기록. 자동 갱신 |
+| `CLAUDE.md` | AI 토론방·클로드 코드가 이 폴더에서 먼저 읽는 안내 |
 | `.github/workflows/update.yml` | 한국시간 06:17~23:17 매시간 실행 |
 
 ## 자동으로 바뀌는 것
@@ -36,3 +39,8 @@ github.io 주소로 열면 오른쪽 위에 "지금 갱신" 버튼이 있습니�
 Actions 탭 → "보드 자동 갱신" → Run workflow. 로컬에서는 `python3 scripts/update.py` (파이썬 3.9 이상, 추가 설치 없음).
 
 과거 통계와 모형 결과이며 특정 종목의 매수·매도 권유가 아닙니다.
+
+## AI 토론방에서 쓰기
+
+이 저장소를 PC에 받아 두고(`git clone https://github.com/apple99881-ops/desktop-tutorial.git 공모주`) 토론방의 공모주 프로필 `root`로 지정하면, 토론 AI가 `CLAUDE.md`와 `data/board.json`을 근거로 씁니다. 토론 전에 `git pull`로 최신 데이터를 받으세요.
+

@@ -470,6 +470,83 @@ def regime_of(series):
     return {"state": state, "r20": r20, "r60": r60, "ma120": ma, "crash": r20 <= -0.10}
 
 
+def regime_note(r):
+    """판정과 최근 흐름이 엇갈릴 때 화면에 붙일 설명. 판정 기준 자체는 바꾸지 않는다(과거 통계가 이 기준으로 나뉘어 있음)."""
+    if r["state"] == "약세장" and r["r20"] >= 0.10:
+        return f"20일 {r['r20'] * 100:+.1f}% 반등 중이지만 아직 120일 평균선 아래라 약세장으로 분류"
+    if r["state"] == "강세장" and r["r20"] <= -0.10:
+        return f"20일 {r['r20'] * 100:+.1f}% 급락 중이지만 아직 120일 평균선 위라 강세장으로 분류"
+    return None
+
+
+# ---------------------------------------------------------------- AI 토론방용 요약
+# 토론방의 AI(클로드 코드·제미나이 CLI)가 HTML을 뜯지 않고 바로 읽을 수 있게, 보드와 같은 판단을 사람이 읽는 JSON으로 남긴다.
+def pct_s(v, d=0):
+    return None if v is None else f"{v * 100:+.{d}f}%"
+
+
+def verdict_of(it, prop_min):
+    if it.get("spac"):
+        return "패스", "스팩은 1주 수익이 청약수수료보다 작음"
+    s = it.get("score")
+    if s is not None:
+        if s >= prop_min:
+            return "균등+비례 청약", f"{s}점 (비례는 {prop_min}점부터)"
+        if s >= 6:
+            return "균등만 청약", f"{s}점 (6점 이상)"
+        return "패스", f"{s}점 (6점 미만)"
+    if it.get("offer") and it.get("band_lo") and it["offer"] < it["band_lo"]:
+        return "패스", "공모가가 희망가 하단 아래로 확정"
+    return "결과 대기", "수요예측 결과 공시 전"
+
+
+def write_board_json(data, today):
+    m, weak = data["market"], data["market"]["weak_regime"]
+    prop_min = 9 if weak else 8
+    items = []
+    for it in data["items"]:
+        v, why = verdict_of(it, prop_min)
+        L = pdate(it.get("listing"))
+        items.append({
+            "종목": it["name"], "시장": it.get("market"), "단계": it.get("stage"),
+            "결론": v, "이유": why, "점수": it.get("score"), "점수내역": it.get("score_parts"),
+            "기관경쟁률": it.get("inst_comp"), "확약률%": it.get("lockup"), "공모가": it.get("offer"),
+            "희망가": [it.get("band_lo"), it.get("band_hi")], "일반경쟁률": it.get("retail_comp"),
+            "수요예측": [it.get("fcst_start"), it.get("fcst_end")], "청약": [it.get("sub_start"), it.get("sub_end")],
+            "환불": it.get("refund"), "상장": it.get("listing"), "상장까지_일": (L - today).days if L else None,
+            "증권사": [u["broker"] for u in it.get("underwriters", [])], "업종": it.get("sector"),
+            "주의": [f[1] for f in it.get("flags", [])], "일정변경": it.get("changed"),
+        })
+    track, tally = [], {"수익": 0, "손실": 0, "손실 피함": 0, "수익 놓침": 0}
+    for r in data["recent"]:
+        took = r.get("score") is not None and r["score"] >= 6
+        win = (r.get("r_open") or 0) > 0
+        res = ("수익" if win else "손실") if took else ("수익 놓침" if win else "손실 피함")
+        tally[res] += 1
+        track.append({"상장": r["date"], "종목": r["name"], "점수": r.get("score"), "보드판정": "청약" if took else "패스",
+                      "시초가": pct_s(r.get("r_open")), "첫날종가": pct_s(r.get("r_close1")), "결과": res})
+    board = {
+        "기준시각": data["updated_at"],
+        "설명": "공모주 당일매도 보드의 현재 판단. 보드 화면(index.html)과 같은 규칙으로 계산했다. 투자 권유가 아니다.",
+        "시장": {"코스닥": m["kosdaq_last"], "기준일": m["kosdaq_date"], "20일": pct_s(m["kosdaq_20d"], 1),
+               "60일": pct_s(m.get("kosdaq_60d"), 1), "코스피_판정": m["regime_kospi"], "코스닥_판정": m["regime_kosdaq"],
+               "보드_모드": f"{'약세장' if weak else '보통장'} 모드 (비례 청약 {prop_min}점부터)", "참고": m.get("regime_note"),
+               "직전5건_시초가_평균": pct_s(m["hot5"]),
+               "최근_첫날종가_공모가_아래": f"{m['recent_below_offer_close']}/{m['recent_n']}건"},
+        "전략": {"청약": "6점 이상만. 6~7점은 균등 최소(10주)만", "비례": f"{prop_min}점 이상, 마통은 나쁜 경우(하위 10%) 수익으로 이자를 넘길 때만",
+               "매도": "상장일 09:30 전 전량. 예상 시초가가 공모가 이하면 동시호가 전량, 아니면 약세장은 절반 동시호가+절반 고점 대비 -5%, 보통장은 고점 대비 -3%",
+               "점수": "확약률 0~4 + 기관경쟁률 0~3 + 공모가 위치 -2~1 + 공모규모 -1~1 + 직전 5건 분위기 -1~1 (최대 10점)",
+               "통계_기준일": data.get("stats_asof")},
+        "종목": items,
+        "철회": data.get("gone", []),
+        "최근상장_검증": track, "검증_요약": tally,
+        "출처": "38커뮤니케이션(일정·수요예측·청약), DART(철회), 네이버 금융 차트(지수). 과거 통계는 data/base.json",
+    }
+    with open(os.path.join(ROOT, "data", "board.json"), "w", encoding="utf8") as f:
+        json.dump(board, f, ensure_ascii=False, indent=1)
+    return board
+
+
 # ---------------------------------------------------------------- 실행
 def main():
     now = dt.datetime.now(KST)
@@ -554,7 +631,8 @@ def main():
     m.update(kosdaq_last=kq[-1][1], kosdaq_date=kq[-1][0], kosdaq_20d=rq["r20"], kosdaq_5d=kq[-1][1] / kq[-6][1] - 1,
              kosdaq_60=[list(x) for x in kq[-60:]], hot5=hot5, recent_n=len(closed),
              recent_below_offer_close=sum(1 for x in closed if x["r_close1"] < 0),
-             regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["state"] == "약세장" or rq["crash"]))
+             regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["state"] == "약세장" or rq["crash"]),
+             kosdaq_60d=rq["r60"], regime_note=regime_note(rq))
     data["market"], data["recent"], data["items"] = m, recent, items
 
     tpl = open(os.path.join(ROOT, "template.html"), encoding="utf8").read()
@@ -565,6 +643,7 @@ def main():
            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"></head><body>\n" \
            + tpl.replace("/*DATA*/", blob) + "\n</body></html>\n"
     open(os.path.join(ROOT, "index.html"), "w", encoding="utf8").write(page)
+    write_board_json(data, today)
     log(f"완료: 종목 {len(items)}개(상세 실패 {fail}) · 최근 상장 {len(recent)}건 · 코스닥 {kq[-1]} · "
         f"{'약세장' if m['weak_regime'] else '보통장'} 모드 · hot5 {hot5:.3f}")
     for it in items:

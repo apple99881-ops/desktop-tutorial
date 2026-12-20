@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 공시·지수 수집 후 index.html 다시 만들기
         run: python3 scripts/update.py
       - name: 바뀐 내용 저장
@@ -33,7 +33,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html data/events.json
+          git add index.html data/events.json data/board.json
           git diff --cached --quiet && { echo "변경 없음"; exit 0; }
           git commit -m "보드 자동 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
           git push || { git pull --rebase -X theirs origin main && git push; }

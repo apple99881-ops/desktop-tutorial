@@ -205,9 +205,12 @@ tr.em td{background:var(--go-soft);font-weight:600}
 .brow .trk u{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--mute)}
 .brow b{font:600 13px var(--f-num);text-align:right}
 .recent{display:grid;gap:0}
-.recent div{display:grid;grid-template-columns:46px minmax(0,1fr) 62px 62px;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
+.recent div{display:grid;grid-template-columns:40px minmax(0,1fr) 50px 52px 62px;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;align-items:baseline}
 .recent div.h{border-top:0;color:var(--mute);font-size:12px;font-weight:600}
 .recent span:nth-child(n+3){text-align:right}
+.res-t{font:700 11.5px/1 var(--f-body);padding:4px 6px;border-radius:5px;white-space:nowrap}
+.res-수익{background:var(--go-soft);color:var(--go)} .res-손실{background:var(--up-soft);color:var(--up)}
+.res-피함{background:var(--panel2);color:var(--ink)} .res-놓침{background:var(--amber-soft);color:var(--amber)}
 .foot{font-size:12.5px;color:var(--mute);line-height:1.6}
 /* 하단 탭 */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);
@@ -345,7 +348,7 @@ nav.tabs button small{display:block;font:600 10.5px var(--f-num);opacity:.8;marg
       <div class="tw"><table id="regTbl"></table></div>
     </section>
     <section class="panel">
-      <div><h3>최근 상장 12건</h3><div class="small mute">공모가 대비 시초가 / 첫날 종가</div></div>
+      <div><h3>최근 상장 12건 · 보드 판정과 실제 결과</h3><div class="small mute" id="recentSub">공모가 대비 시초가 / 첫날 종가</div></div>
       <div class="recent" id="recent"></div>
     </section>
     <footer class="foot" id="foot"></footer>
@@ -462,6 +465,7 @@ function spark(vals){
 function renderMkt(){
   $('#mkt').className='mkt '+(weak?'weak':'ok');
   $('#mkt').innerHTML = `<div class="small"><b class="mode">${weak?'약세장 모드':'보통장 모드'}</b>코스닥 <span class="num">${M.kosdaq_last}</span> · <span style="white-space:nowrap">20일 <b class="num ${cls(M.kosdaq_20d)}">${pct(M.kosdaq_20d,1)}</b></span>
+    ${M.regime_note?`<div class="tiny" style="margin-top:4px;color:var(--amber);font-weight:600">${esc(M.regime_note)}</div>`:''}
     <div class="tiny mute" style="margin-top:4px">최근 상장 ${M.recent_n}건 중 ${M.recent_below_offer_close}건이 첫날 종가에 공모가 아래 · 비례 청약은 ${PROP_MIN}점부터</div></div>
     <div>${spark(M.kosdaq_60.map(r=>r[1]))}</div>`;
 }
@@ -735,7 +739,11 @@ function renderStatic(){
   const HN={A:'시초가',B:'첫날 종가',E:'2일차 시가',F:'5일차',G:'20일차',H:'60일차',I:'120일차',J:'250일차'};
   bars('#holdBars',B.sell_tbl.filter(r=>HN[r.name[0]]&&r.name[1]===' ').map(r=>[HN[r.name[0]],r.median]),v=>pct(v),{color:true});
   $('#regTbl').innerHTML=`<tr><th>코스피 / 코스닥</th><th>건수</th><th>시초가 승률</th><th>시초가 중앙값</th><th>종가 손실률</th></tr>`+B.regime.cross.map(r=>`<tr class="${r.kospi===M.regime_kospi&&r.kosdaq===M.regime_kosdaq?'em':''}"><td>${esc(r.kospi)} / ${esc(r.kosdaq)}</td><td class="n">${r.n}</td><td class="n">${pctp(r.open_win)}</td><td class="n">${pct(r.open_med)}</td><td class="n">${pctp(r.loss)}</td></tr>`).join('');
-  $('#recent').innerHTML=`<div class="h"><span>상장</span><span>종목 · 점수</span><span>시초가</span><span>종가</span></div>`+B.recent.map(r=>`<div><span class="num mute">${esc(r.date)}</span><span>${esc(r.name)} <span class="mute tiny">${r.score}점</span></span><span class="num ${cls(r.r_open)}">${pct(r.r_open)}</span><span class="num ${cls(r.r_close1)}">${pct(r.r_close1)}</span></div>`).join('');
+  { const tally={}; const rows=B.recent.map(r=>{ const took=r.score!=null&&r.score>=6, win=(r.r_open||0)>0;
+      const res=took?(win?'수익':'손실'):(win?'수익 놓침':'손실 피함'); tally[res]=(tally[res]||0)+1;
+      return `<div><span class="num mute">${esc(r.date)}</span><span>${esc(r.name)}<span class="mute tiny" style="display:block">${r.score??'—'}점 · ${took?'청약':'패스'}</span></span><span class="num ${cls(r.r_open)}">${pct(r.r_open)}</span><span class="num ${cls(r.r_close1)}">${pct(r.r_close1)}</span><span><span class="res-t res-${res.split(' ').pop()}">${res}</span></span></div>`; });
+    $('#recent').innerHTML=`<div class="h"><span>상장</span><span>종목 · 보드 판정</span><span>시초가</span><span>종가</span><span>결과</span></div>`+rows.join('');
+    $('#recentSub').textContent=['수익','손실','손실 피함','수익 놓침'].map(k=>`${k} ${tally[k]||0}`).join(' · ')+' · 판정은 6점 이상 청약 기준(점수는 상장 당시 공시로 다시 계산)'; }
   $('#foot').innerHTML=B.footer+`<br><b>자동 갱신</b> 일정·수요예측 결과·청약 경쟁률·지수는 매일 자동으로 다시 읽어 옵니다(마지막 갱신 ${esc(B.updated_at||B.generated)}). 점수별 승률·매도 방법 같은 과거 통계 표는 ${esc(B.stats_asof||'')} 기준으로 고정돼 있습니다.<br><b>이 보드의 가정</b> 계좌 1개, 손실 회피 우선, 마통 이자는 청약 마감일부터 환불일까지 일할 계산. 균등 배정 수는 청약건수 가정에 따라 달라집니다.`;
 }
 
