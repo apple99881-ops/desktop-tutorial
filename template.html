@@ -314,7 +314,7 @@ nav.tabs button small{display:block;font:600 10.5px var(--f-num);opacity:.8;marg
       <div class="bars" id="pbHigh"></div>
     </section>
     <section class="panel">
-      <div><h3>파는 방법별 성과</h3><div class="small mute">공모가 대비 · 분봉 277건. 색칠한 줄이 이 보드가 쓰는 방법입니다.</div></div>
+      <div><h3>파는 방법별 성과</h3><div class="small mute" id="pbNote">공모가 대비 · 분봉. 색칠한 줄이 이 보드가 쓰는 방법입니다.</div></div>
       <div class="tw"><table id="pbTable"></table></div>
     </section>
     <section class="panel">
@@ -342,7 +342,7 @@ nav.tabs button small{display:block;font:600 10.5px var(--f-num);opacity:.8;marg
       <div class="tw"><table id="worstTbl"></table></div>
     </section>
     <section class="panel">
-      <div><h3>언제 팔았어야 했나</h3><div class="small mute">보유기간별 수익률 중앙값 (공모가 대비, 현행 제도 257건)</div></div>
+      <div><h3>언제 팔았어야 했나</h3><div class="small mute" id="holdNote">보유기간별 수익률 중앙값 (공모가 대비, 현행 제도)</div></div>
       <div class="bars" id="holdBars"></div>
     </section>
     <section class="panel">
@@ -760,6 +760,8 @@ function bars(el,rows,fmt,opt={}){
     return `<div class="brow" title="${esc(l)}: ${fmt(v)}"><span>${esc(l)}</span><span class="trk">${mn<0?`<u style="left:${z}%"></u>`:''}<i class="${v<0?'neg':''}" style="left:${left}%;width:${Math.max(w,0.6)}%"></i></span><b class="${opt.color?cls(v):''}">${fmt(v)}</b></div>`; }).join('');
 }
 function renderStatic(){
+  $('#pbNote').textContent=`공모가 대비 · 분봉 ${B.pb_sub.split('·')[1].trim()} · 트레일링은 보수 체결 비교용. 색칠한 줄이 이 보드가 쓰는 방법입니다.`;
+  $('#holdNote').textContent=`보유기간별 수익률 중앙값 (공모가 대비, 현행 제도 ${Math.round(B.sell_tbl[0].n)}건)`;
   $('#pbTimeline').innerHTML=B.timeline.map(([t,s])=>`<li><b>${esc(t)}</b><span>${esc(s)}</span></li>`).join('');
   const ht=B.playbook.high_time; $('#hiSub').textContent=`분봉 ${B.intra_n}건. ${pctp(ht[0][1])}가 개장 후 첫 2분에 나왔습니다.`;
   bars('#pbHigh',ht,v=>pctp(v));
