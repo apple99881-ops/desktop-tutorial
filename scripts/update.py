@@ -493,13 +493,17 @@ def index_series(symbol):
     return out
 
 
-def regime_of(series):
-    """강세장: 종가>120일선 & 60일 수익률>0 / 약세장: 종가<120일선 & 60일 수익률<0 / 그 외 횡보. 급락: 20일 수익률 −10% 이하."""
+def regime_of(series, G=None):
+    """rules.json regime 기준. 강세장: 종가>평균선 & 모멘텀>0 / 약세장: 종가<평균선 & 모멘텀<0 / 그 외 횡보.
+    급락: crash_days 수익률 <= crash_le. 보드 약세 모드(weak) = 약세장 또는 급락."""
+    G = G or RULES["regime"]
     c = [v for _, v in series]
-    last, ma = c[-1], sum(c[-120:]) / len(c[-120:])
-    r20, r60 = last / c[-21] - 1, last / c[-61] - 1
+    n_ma, n_mo, n_cr = G["ma_days"], G["mom_days"], G["crash_days"]
+    last, ma = c[-1], sum(c[-n_ma:]) / len(c[-n_ma:])
+    r20, r60 = last / c[-(n_cr + 1)] - 1, last / c[-(n_mo + 1)] - 1
     state = "강세장" if last > ma and r60 > 0 else "약세장" if last < ma and r60 < 0 else "횡보"
-    return {"state": state, "r20": r20, "r60": r60, "ma120": ma, "crash": r20 <= -0.10}
+    crash = r20 <= G["crash_le"]
+    return {"state": state, "r20": r20, "r60": r60, "ma120": ma, "crash": crash, "weak": state == "약세장" or crash}
 
 
 def regime_note(r):
@@ -824,7 +828,7 @@ def main():
     m.update(kosdaq_last=kq[-1][1], kosdaq_date=kq[-1][0], kosdaq_20d=rq["r20"], kosdaq_5d=kq[-1][1] / kq[-6][1] - 1,
              kosdaq_60=[list(x) for x in kq[-60:]], hot5=hot5, recent_n=len(closed),
              recent_below_offer_close=sum(1 for x in closed if x["r_close1"] < 0),
-             regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["state"] == "약세장" or rq["crash"]),
+             regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["weak"]),
              kosdaq_60d=rq["r60"], regime_note=regime_note(rq), kosdaq_crash=bool(rq["crash"]))
     data["market"], data["recent"], data["items"] = m, recent, items
     preds = seal_predictions(load_preds(), items, {x["no"]: x for x in listed}, ev["gone"], m, today, now)

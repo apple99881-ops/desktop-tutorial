@@ -1,6 +1,6 @@
 {
  "_설명": "보드 규칙의 단일 출처. scripts/update.py 와 template.html(화면 계산)이 모두 이 파일을 쓴다. 숫자를 바꾸면 시험(tests)이 기준 결과와 달라졌다고 알려 준다.",
- "version": 2,
+ "version": 3,
  "score": {
   "_설명": "각 표는 [문턱, 점수] 를 큰 문턱부터. 값이 문턱 이상인 첫 줄의 점수, 없으면 0",
   "lockup": [
@@ -78,5 +78,15 @@
   "n": 257,
   "resid_sd": 1.0607278347138591,
   "fitted": "2026-12-20"
+ },
+ "regime": {
+  "_설명": "약세장 단일 기준(T003 GU3=D2). 보드·화면·연구 통계(ipo/export_base.py)가 함께 읽는다. 코스닥 지수만 쓴다.",
+  "index": "KOSDAQ",
+  "ma_days": 120,
+  "mom_days": 60,
+  "crash_days": 20,
+  "crash_le": -0.1,
+  "weak_rule": "종가<ma_days 평균 & mom_days 수익률<0, 또는 crash_days 수익률<=crash_le",
+  "min_weak_peer_n": 20
  }
 }

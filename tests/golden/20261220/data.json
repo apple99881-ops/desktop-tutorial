@@ -2324,6 +2324,16 @@
    "min_n": 3,
    "window": 5
   },
+  "regime": {
+   "_설명": "약세장 단일 기준(T003 GU3=D2). 보드·화면·연구 통계(ipo/export_base.py)가 함께 읽는다. 코스닥 지수만 쓴다.",
+   "crash_days": 20,
+   "crash_le": -0.1,
+   "index": "KOSDAQ",
+   "ma_days": 120,
+   "min_weak_peer_n": 20,
+   "mom_days": 60,
+   "weak_rule": "종가<ma_days 평균 & mom_days 수익률<0, 또는 crash_days 수익률<=crash_le"
+  },
   "retail_model": {
    "_설명": "일반청약 경쟁률 추정 exp(b0 + Σ계수×값), log_comp=log1p(기관경쟁률), log_amt=log1p(공모금액 백만원). ipo/build_board.py 와 같은 회귀를 2026-12-20 ipo/data/ipo_panel.csv(현행 제도 257건)로 다시 적합한 원값",
    "b0": -1.569629844273643,
@@ -2393,7 +2403,7 @@
    "prop_min_normal": 8,
    "prop_min_weak": 9
   },
-  "version": 2
+  "version": 3
  },
  "sample": {
   "B": 257,

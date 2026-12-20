@@ -73,6 +73,38 @@ class PartialFailure(unittest.TestCase):
         self.assertTrue(H.read_json(out, "data/board.json")["수집_경고"])
 
 
+class Regime(unittest.TestCase):
+    """약세 기준(rules.json regime, T003 D2)."""
+
+    def series(self, path):
+        return [(i, v) for i, v in enumerate(path)]
+
+    def test_weak_below_ma_and_negative_momentum(self):
+        # 200일 1000 → 마지막 60일 동안 900까지 천천히 하락: 120일선 아래·60일<0, 20일 낙폭은 작음
+        path = [1000.0] * 200 + [1000 - i * 100 / 60 for i in range(1, 61)]
+        r = U.regime_of(self.series(path))
+        self.assertEqual(r["state"], "약세장")
+        self.assertFalse(r["crash"])
+        self.assertTrue(r["weak"])
+
+    def test_crash_alone_is_weak(self):
+        # 오래 오르다 마지막 20일 −11%: 120일선 위(강세장)라도 급락이면 약세 모드
+        path = [500 + i * 3.0 for i in range(240)]
+        top = path[-1]
+        path += [top * (1 - 0.11 * i / 20) for i in range(1, 21)]
+        r = U.regime_of(self.series(path))
+        self.assertTrue(r["crash"])
+        self.assertTrue(r["weak"])
+
+    def test_threshold_from_rules(self):
+        path = [500 + i * 3.0 for i in range(240)]
+        top = path[-1]
+        path += [top * (1 - 0.09 * i / 20) for i in range(1, 21)]
+        self.assertFalse(U.regime_of(self.series(path))["crash"])          # −9%는 −10% 기준에서 급락 아님
+        g = dict(U.RULES["regime"], crash_le=-0.08)
+        self.assertTrue(U.regime_of(self.series(path), g)["crash"])        # 기준을 바꾸면 결과가 따라감
+
+
 class Wording(unittest.TestCase):
     """정정한 사실 오류·지시형 문구가 되살아나지 않는지."""
     BANNED = ["08:59", "약 150원", "마통을 써도 됩니다", "현금까지만 넣으세요", "이 종목은 패스입니다", "AUC 0.88, 시초가 +50% 예측 AUC 0.92"]

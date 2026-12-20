@@ -421,7 +421,7 @@ const scoreParts = (it,c,l,o) => C.scoreParts(R,it,c,l,o,M.hot5);
 const sumParts = C.sum;
 function peerOf(it){
   if(it.score==null) return null;
-  const row=B.score_tbl[bucketOf(it.score)]; const useW = weak&&row.weak&&row.weak.n>=8;
+  const row=B.score_tbl[bucketOf(it.score)]; const useW = weak&&row.weak&&row.weak.n>=R.regime.min_weak_peer_n;
   return Object.assign({label:`${row.bucket}점 ${useW?'약세장 ':''}${(useW?row.weak:row.all).n}건`}, useW?row.weak:row.all);
 }
 const tierOfScore = s => C.tier(R,s,weak);
@@ -684,7 +684,7 @@ function calc(){
   const lim=u.limit_hi||Infinity; let q=Math.floor(dep/(off*mr||1)); const capped=q>lim; q=Math.min(q,lim);
   const used=q*off*mr, loan=Math.max(0,used-S.cash*1e4), interest=loan*rate*days/365;
   const eq=q>=10?(u.shares_lo||0)/2/acc:0, pr=q>=10?q/prop:0, tot=eq+pr;
-  const pe=peerOf(it)||Object.assign({label:'점수 미정, 6~7점 가정'},B.score_tbl[2][weak?'weak':'all']);
+  const pe=peerOf(it)||Object.assign({label:'점수 미정, 6~7점 가정'},B.score_tbl[2][weak&&B.score_tbl[2].weak&&B.score_tbl[2].weak.n>=R.regime.min_weak_peer_n?'weak':'all']);
   const pnl=r=>tot*off*r-tot*off*(1+r)*tax-fee-interest;
   const be=C.breakeven(prop*mr*rate*days/365, tax), needOne=prop*off*mr;
   if(q<10){ $('#cHead').innerHTML=`<b class="big">0주</b><br><span class="small">최소 10주, ${won(10*off*mr)}원부터 청약할 수 있습니다.</span>`; $('#cRes').innerHTML=''; $('#cReco').innerHTML=''; return; }
@@ -723,7 +723,7 @@ function runScore(){
   const c=+$('#sComp').value, l=+$('#sLock').value||0, o=+$('#sOffer').value;
   if(!c||!o){ $('#sOut').innerHTML=`<div class="note">희망가 ${won(it.band_lo)}~${won(it.band_hi)}원 · 공모금액 ${it.amount_mn?won(it.amount_mn/100)+'억':'—'}. 기관경쟁률과 확정공모가를 넣으세요.</div>`; return null; }
   const parts=scoreParts(it,c,l,o), s=sumParts(parts), t=tierOfScore(s);
-  const row=B.score_tbl[bucketOf(s)], pe=(weak&&row.weak&&row.weak.n>=8)?row.weak:row.all;
+  const row=B.score_tbl[bucketOf(s)], pe=(weak&&row.weak&&row.weak.n>=R.regime.min_weak_peer_n)?row.weak:row.all;
   $('#sOut').innerHTML=`<div class="headline"><b class="big">${s}점</b> <span class="vd v-${t}" style="margin-left:6px">${VL[t]}</span><br>
     <span class="small">같은 점수대 ${pe.n}건: 시초가 승률 <b class="num">${pctp(pe.open_win)}</b>, 중앙값 <b class="num ${cls(pe.open_med)}">${pct(pe.open_med)}</b>, 나쁜 경우 <b class="num ${cls(pe.open_p10)}">${pct(pe.open_p10)}</b>, 첫날 종가 승률 <b class="num">${pctp(pe.close_win)}</b></span></div>
     <div class="parts" style="margin-top:8px">${Object.entries(parts).map(([k,x])=>`<span>${esc(k)} ${x>0?'+':''}${x}</span>`).join('')}</div>`;
