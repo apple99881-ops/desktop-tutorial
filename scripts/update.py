@@ -825,7 +825,7 @@ def main():
              kosdaq_60=[list(x) for x in kq[-60:]], hot5=hot5, recent_n=len(closed),
              recent_below_offer_close=sum(1 for x in closed if x["r_close1"] < 0),
              regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["state"] == "약세장" or rq["crash"]),
-             kosdaq_60d=rq["r60"], regime_note=regime_note(rq))
+             kosdaq_60d=rq["r60"], regime_note=regime_note(rq), kosdaq_crash=bool(rq["crash"]))
     data["market"], data["recent"], data["items"] = m, recent, items
     preds = seal_predictions(load_preds(), items, {x["no"]: x for x in listed}, ev["gone"], m, today, now)
     data["track_record"] = track_record(preds)

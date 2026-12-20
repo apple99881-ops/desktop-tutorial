@@ -427,7 +427,7 @@ function peerOf(it){
 const tierOfScore = s => C.tier(R,s,weak);
 const VL = {prop:'균등+비례 청약', eq:'균등만 청약', pass:'패스', wait:'결과 대기'};
 function verdict(it){
-  if(it.spac) return {tier:'pass', why:'스팩은 1주 수익 중앙값(약 150원)이 청약수수료보다 작습니다'};
+  if(it.spac) return {tier:'pass', why:`스팩은 1주 수익 중앙값(약 ${won((it.calc_offer||2000)*B.spac.open_med)}원, 시초가 ${pct(B.spac.open_med,1)})이 청약수수료 ${won(FEE0)}원보다 작습니다`};
   if(it.reit) return {tier:'pass', why:'리츠는 과거 통계 표본 밖이라 채점하지 않습니다'};
   if(it.score!=null){
     const t=tierOfScore(it.score), pe=peerOf(it);
@@ -513,7 +513,7 @@ function heldRow(it,pe,prefix){
   return `<label class="heldrow"><span>배정받은 주식 수${held&&r!=null?`<br>보통의 경우 차익 <b class="num ${cls(r)}">${won(held*C.netPerShare(it.offer,r,TAX0)-FEE0)}원</b>`:''}</span><input type="number" inputmode="numeric" min="0" id="${prefix}-${esc(it.no)}" data-held="${esc(it.no)}" value="${held||''}" placeholder="0"></label>`;
 }
 function subBig(it,p){
-  if(p.v.tier==='prop') return `<span class="num">${man(p.dep)}원</span> 넣기<small>${esc(p.u.broker)} · 약 ${p.sh.toFixed(1)}주 예상 · ${p.loanUse?`마통 ${man(p.loanUse)}원 포함(이자 약 ${won(p.interest)}원)`:'현금만, 마통은 쓰지 않기'}</small>`;
+  if(p.v.tier==='prop') return `<span class="num">${man(p.dep)}원</span> 규칙 계산<small>${esc(p.u.broker)} · 약 ${p.sh.toFixed(1)}주 예상 · ${p.loanUse?`마통 ${man(p.loanUse)}원 포함(이자 약 ${won(p.interest)}원)`:'현금만, 마통은 쓰지 않기'}</small>`;
   return `10주 · <span class="num">${won(p.minDep)}원</span><small>${esc(p.u.broker)} · 균등 몫만 받습니다. 더 넣지 않습니다</small>`;
 }
 function facts(it,kind){
@@ -534,7 +534,7 @@ function detailBody(it,i,p){
      <div class="parts" style="margin-top:8px">${Object.entries(it.score_parts||{}).map(([k,x])=>`<span>${esc(k)} ${x>0?'+':''}${x}</span>`).join('')}</div></div>` : '';
   const range = pe ? `<div><div class="lab" style="margin-bottom:6px">같은 점수대 시초가 (${esc(pe.label)})</div><div class="res">
      <div><span>나쁜 경우 (하위 10%)</span><b class="${cls(pe.open_p10)}">${pct(pe.open_p10)}</b></div><div><span>보통 (중앙값)</span><b class="${cls(pe.open_med)}">${pct(pe.open_med)}</b></div><div><span>좋은 경우 (상위 25%)</span><b class="${cls(pe.open_p75)}">${pct(pe.open_p75)}</b></div></div></div>` : '';
-  const loan = v.tier==='prop'&&canSub&&pe ? `<div class="note">비례 1주에 약 ${man(p.propC*p.off*p.mr)}원이 필요합니다. ${p.days}일 이자를 넘기려면 <b class="num">${pct(p.be)}</b> 올라야 하는데 나쁜 경우 예상이 <b class="num">${pct(pe.open_p10)}</b>라, 마통은 ${p.loanOK?'써도 됩니다':'쓰지 않습니다'}.</div>` : '';
+  const loan = v.tier==='prop'&&canSub&&pe ? `<div class="note">비례 1주에 약 ${man(p.propC*p.off*p.mr)}원이 필요합니다. ${p.days}일 이자를 넘기려면 <b class="num">${pct(p.be)}</b> 올라야 하는데 나쁜 경우 예상이 <b class="num">${pct(pe.open_p10)}</b>라, 규칙상 마통은 ${p.loanOK?'사용 가능':'사용하지 않음'}입니다.</div>` : '';
   const kv = [['공모가', it.offer?won(it.offer)+'원':`${won(it.band_lo)}~${won(it.band_hi)}`],['기관경쟁률', it.inst_comp?won(it.inst_comp)+':1':'—'],['확약률', it.lockup!=null?it.lockup+'%':'—'],
     ['일반경쟁률', it.retail_comp?won(it.retail_comp)+':1':'—'],['공모금액', it.amount_mn?won(it.amount_mn/100)+'억':'—'],['상장일 유통', it.float_pct?it.float_pct+'%':'—'],
     ['청약', it.sub_start?`${it.sub_start.slice(5)}~${(it.sub_end||'').slice(5)}`:'—'],['환불 · 상장', `${it.refund?it.refund.slice(5):'—'} · ${it.listing?it.listing.slice(5):'미정'}`],['증권사', (it.underwriters||[]).map(u=>u.broker).join(', ')||'—']]
@@ -612,8 +612,8 @@ function weekEvents(H){
 function renderRules(){
   const DO=B.dayone, st=DO.strategy, sk=DO.skipped, r6=B.score_tbl[2], cr=B.regime.crash;
   $('#rules').innerHTML = [
-    [`6점 이상만 청약한다`,`5점 이하는 지금 같은 급락장에서 첫날 종가 손실이 ${pctp(cr['5점 이하'].loss)}였습니다 (${cr['5점 이하'].n}건). 6점 이상은 약세장에서도 시초가가 공모가 아래로 시작한 적이 없습니다 (${r6.weak.n+B.score_tbl[1].weak.n+B.score_tbl[0].weak.n}건).`],
-    [`6~7점은 10주만, ${PROP_MIN}점 이상만 큰돈을 넣는다`,`계좌가 하나라 균등 몫은 10주만 넣어도 같습니다. 비례에 마통을 쓰는 건 나쁜 경우(하위 10%) 수익으로도 이자를 넘길 때뿐입니다. 종목 카드가 자동으로 계산합니다.`],
+    [`${MIN}점 이상만 청약한다`,`5점 이하는 ${M.kosdaq_crash?'지금 같은 ':''}급락장(코스닥 20일 −10% 이하)에서 첫날 종가 손실이 ${pctp(cr['5점 이하'].loss)}였습니다 (${cr['5점 이하'].n}건). 6점 이상은 코스닥 20일 −8% 이하 구간에서도 시초가가 공모가 아래로 시작한 적이 없습니다 (2019년 이후 ${r6.weak.n+B.score_tbl[1].weak.n+B.score_tbl[0].weak.n}건).`],
+    [`${MIN}~${PROP_MIN-1}점은 ${R.subscribe.eq_shares}주만, ${PROP_MIN}점 이상만 큰돈을 넣는다`,`계좌가 하나라 균등 몫은 10주만 넣어도 같습니다. 비례에 마통을 쓰는 건 나쁜 경우(하위 10%) 수익으로도 이자를 넘길 때뿐입니다. 종목 카드가 자동으로 계산합니다.`],
     [`상장일 09:30 전에 전부 판다`,`예상 시초가가 공모가 이하면 동시호가에 전량. 아니면 ${weak?`절반은 동시호가, 절반은 고점에서 ${TRW}% 밀리면`:`고점에서 ${TRN}% 밀리면`} 매도. 종가까지 들고 가면 평균 수익이 ${pct(B.pb_table.find(r=>r.name.startsWith('동시호가')).mean)}에서 ${pct(B.pb_table.find(r=>r.name.startsWith('종가')).mean)}로 줄었습니다.`]
   ].map(([b,x])=>`<li><div><b>${b}</b><span>${x}</span></div></li>`).join('');
   $('#kpis').innerHTML = [
@@ -699,11 +699,11 @@ function calc(){
     ['좋은 경우 (상위 25%)',`<span class="${cls(pnl(pe.open_p75))}">${won(pnl(pe.open_p75))}원</span>`]
   ].map(([k,x])=>`<div><span>${k}</span><b>${x}</b></div>`).join('');
   const t=verdict(it).tier; let r;
-  if(t==='pass') r=`<b>이 종목은 패스입니다.</b> 계산은 참고용으로만 보세요.`;
+  if(t==='pass') r=`<b>규칙상 패스 종목입니다.</b> 계산은 참고용으로만 보세요.`;
   else if(t==='wait') r=`<b>아직 점수가 없습니다.</b> 6~7점이라고 가정한 숫자입니다. 채점 후 다시 보세요.`;
   else if(t==='eq') r=`<b>10주(${won(10*off*mr)}원)만 넣는 종목입니다.</b> 균등 몫은 더 넣어도 늘지 않고, 비례 1주에 ${man(needOne)}원이 듭니다.`;
-  else r = pe.open_p10>be ? `<b>마통을 써도 됩니다.</b> 나쁜 경우 예상 ${pct(pe.open_p10)}가 손익분기 ${pct(be,1)}보다 높습니다. 마감일 오후에 넣어 이자 일수를 줄이세요.`
-       : `<b>현금까지만 넣으세요.</b> 마통으로 넣은 돈은 ${pct(be,1)} 넘게 올라야 이자를 넘기는데, 나쁜 경우 예상은 ${pct(pe.open_p10)}입니다.`;
+  else r = pe.open_p10>be ? `<b>규칙상 마통 사용 가능.</b> 나쁜 경우 예상 ${pct(pe.open_p10)}가 손익분기 ${pct(be,1)}보다 높습니다. 마감일 오후에 넣어 이자 일수를 줄이세요.`
+       : `<b>규칙상 현금까지만.</b> 마통으로 넣은 돈은 ${pct(be,1)} 넘게 올라야 이자를 넘기는데, 나쁜 경우 예상은 ${pct(pe.open_p10)}입니다.`;
   $('#cReco').innerHTML=r+` <span class="tiny mute">(${esc(pe.label)} 기준)</span>`;
 }
 $('#cStock').addEventListener('change',()=>{fillCalc();calc();});

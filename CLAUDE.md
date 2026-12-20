@@ -45,5 +45,6 @@ AI 토론방(`/debate`)은 이 폴더를 근거 자료로 씁니다. 토론이�
 ## 파일을 고칠 때
 
 - `index.html`, `data/board.json`, `data/events.json`, `data/predictions.json`은 자동 갱신이 다시 만듭니다. 직접 고치지 않습니다.
-- 최신 데이터는 `git pull`로 받습니다. `python scripts/update.py`로 직접 수집할 수도 있지만(파이썬 3.9 이상, 추가 설치 없음) 위 파일들이 바뀌므로 커밋하지 말고, 다음 `git pull` 전에 `git checkout -- index.html data`로 되돌립니다.
+- 최신 데이터는 `git pull`로 받습니다. 직접 수집해 보려면 결과 폴더를 따로 지정합니다: `IPO_OUT_DIR=임시폴더 python scripts/update.py` (파이썬 3.9 이상, 추가 설치 없음). 지정하지 않으면 저장소의 자동 생성 파일이 바뀌니 커밋하지 마세요.
+- 고친 뒤에는 `python -m unittest discover -s tests`로 시험합니다. 저장 페이지 기준 결과를 의도적으로 바꿨다면 `UPDATE_GOLDEN=1`로 다시 만든 뒤 차이를 확인합니다.
 - 화면이나 규칙을 바꾸려면 `template.html`, `scripts/update.py`를 고쳐 PR로 올립니다. 합치면 2~3분 뒤 보드에 반영됩니다.
