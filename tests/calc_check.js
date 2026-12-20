@@ -32,5 +32,10 @@ B.recent.forEach((r, i) => {
 // 문턱 경계값: 같은 규칙표로 파이썬과 같은 방식(이상이면 해당 점수)인지
 const edge = R.score.lockup.map(([t, p]) => [C.step(R.score.lockup, t), p, C.step(R.score.lockup, t - 1e-9)]);
 edge.forEach(([got, want], k) => { if (got !== want) bad.push(`확약률 문턱 ${k} 경계 오류`); });
+// 마통 손익분기: 수익률이 손익분기와 같으면 1주 비용 후 손익 = 이자 몫
+[[0.01, 0.0022], [0.003, 0.0022], [0, 0.0022]].forEach(([i, t]) => {
+  const r = C.breakeven(i, t), net = C.netPerShare(1, r, t);
+  if (Math.abs(net - i) > 1e-12) bad.push(`손익분기 계산 오류 i=${i}`);
+});
 console.log(JSON.stringify({ checked_items: n, recent: B.recent.length, bad }));
 process.exit(bad.length ? 1 : 0);

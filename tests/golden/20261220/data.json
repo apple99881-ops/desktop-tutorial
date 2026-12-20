@@ -389,8 +389,9 @@
    "prop_comp": 3.0,
    "px_top_or_above_pct": 26.4,
    "refund": "2026.12.14",
+   "reit": false,
    "retail_comp": 1.6,
-   "retail_comp_pred": 35.4,
+   "retail_comp_pred": 35.8,
    "retail_shares": 600000.0,
    "retail_shares_hi": null,
    "sales_mn": 8645.0,
@@ -399,7 +400,7 @@
     "공모가 위치": -2,
     "공모규모": 1,
     "기관경쟁률": 0,
-    "시장분위기(직전5건)": 0,
+    "시장분위기": 0,
     "확약률": 0
    },
    "sector": "응용 소프트웨어 개발 및 공급업",
@@ -461,8 +462,9 @@
    "prop_comp": 83.0,
    "px_top_or_above_pct": 13.15,
    "refund": "2026.12.16",
+   "reit": false,
    "retail_comp": 41.38,
-   "retail_comp_pred": 111.3,
+   "retail_comp_pred": 111.8,
    "retail_shares": 500000.0,
    "retail_shares_hi": null,
    "sales_mn": 29851.0,
@@ -471,7 +473,7 @@
     "공모가 위치": -2,
     "공모규모": 1,
     "기관경쟁률": 1,
-    "시장분위기(직전5건)": 0,
+    "시장분위기": 0,
     "확약률": 1
    },
    "sector": "전동기, 발전기 및 전기 변환장치 제조업",
@@ -529,8 +531,9 @@
    "prop_comp": 3591.0,
    "px_top_or_above_pct": 96.1,
    "refund": "2026.12.17",
+   "reit": false,
    "retail_comp": 1795.57,
-   "retail_comp_pred": 552.4,
+   "retail_comp_pred": 555.2,
    "retail_shares": 562500.0,
    "retail_shares_hi": null,
    "sales_mn": 97972.0,
@@ -539,7 +542,7 @@
     "공모가 위치": 1,
     "공모규모": 1,
     "기관경쟁률": 2,
-    "시장분위기(직전5건)": 0,
+    "시장분위기": 0,
     "확약률": 1
    },
    "sector": "기타 식료품 제조업",
@@ -593,8 +596,9 @@
    "prop_comp": 248.0,
    "px_top_or_above_pct": 4.7,
    "refund": "2026.12.17",
+   "reit": false,
    "retail_comp": 123.88,
-   "retail_comp_pred": 26.8,
+   "retail_comp_pred": 27.2,
    "retail_shares": 440000.0,
    "retail_shares_hi": null,
    "sales_mn": 11744.0,
@@ -603,7 +607,7 @@
     "공모가 위치": -2,
     "공모규모": 1,
     "기관경쟁률": 0,
-    "시장분위기(직전5건)": 0,
+    "시장분위기": 0,
     "확약률": 0
    },
    "sector": "컴퓨터시스템 통합 자문, 구축 및 관리업",
@@ -651,6 +655,7 @@
    "prop_comp": null,
    "px_top_or_above_pct": null,
    "refund": "2027.01.14",
+   "reit": false,
    "retail_comp": null,
    "retail_shares": 1875000.0,
    "retail_shares_hi": 2250000.0,
@@ -707,6 +712,7 @@
    "prop_comp": null,
    "px_top_or_above_pct": null,
    "refund": "2027.01.18",
+   "reit": false,
    "retail_comp": null,
    "retail_shares": 965000.0,
    "retail_shares_hi": 1158000.0,
@@ -862,6 +868,7 @@
    "prop_comp": null,
    "px_top_or_above_pct": null,
    "refund": "2027.01.21",
+   "reit": false,
    "retail_comp": null,
    "retail_shares": 619500.0,
    "retail_shares_hi": 743400.0,
@@ -1017,6 +1024,7 @@
    "prop_comp": null,
    "px_top_or_above_pct": null,
    "refund": "2027.01.22",
+   "reit": false,
    "retail_comp": null,
    "retail_shares": 1600000.0,
    "retail_shares_hi": 1920000.0,
@@ -1164,6 +1172,7 @@
    "prop_comp": null,
    "px_top_or_above_pct": null,
    "refund": "2027.01.26",
+   "reit": false,
    "retail_comp": null,
    "retail_shares": 1000000.0,
    "retail_shares_hi": 1200000.0,
@@ -1319,6 +1328,7 @@
    "prop_comp": null,
    "px_top_or_above_pct": null,
    "refund": "2027.01.28",
+   "reit": false,
    "retail_comp": null,
    "retail_shares": 2175000.0,
    "retail_shares_hi": 2610000.0,
@@ -1494,6 +1504,7 @@
    "prop_comp": null,
    "px_top_or_above_pct": null,
    "refund": "2027.01.29",
+   "reit": false,
    "retail_comp": null,
    "retail_shares": 350000.0,
    "retail_shares_hi": 420000.0,
@@ -2313,12 +2324,16 @@
    "window": 5
   },
   "retail_model": {
-   "_설명": "일반청약 경쟁률 추정 exp(b0 + Σ계수×값). 계수는 ipo/build_board.py 의 회귀 결과, b0 는 기존 산출값에서 역산",
-   "b0": -1.5432,
-   "hot5": 0.492,
-   "lockup": 0.012,
-   "log_amt": -0.029,
-   "log_comp": 1.167
+   "_설명": "일반청약 경쟁률 추정 exp(b0 + Σ계수×값), log_comp=log1p(기관경쟁률), log_amt=log1p(공모금액 백만원). ipo/build_board.py 와 같은 회귀를 2026-12-20 ipo/data/ipo_panel.csv(현행 제도 257건)로 다시 적합한 원값",
+   "b0": -1.569629844273643,
+   "fitted": "2026-12-20",
+   "hot5": 0.4886950093019906,
+   "lockup": 0.012066543333747692,
+   "log_amt": -0.027559062194114203,
+   "log_comp": 1.169496503735184,
+   "n": 257,
+   "resid_sd": 1.0607278347138591,
+   "transform": "log1p"
   },
   "score": {
    "_설명": "각 표는 [문턱, 점수] 를 큰 문턱부터. 값이 문턱 이상인 첫 줄의 점수, 없으면 0",
@@ -2377,7 +2392,7 @@
    "prop_min_normal": 8,
    "prop_min_weak": 9
   },
-  "version": 1
+  "version": 2
  },
  "sample": {
   "B": 257,
@@ -2683,5 +2698,6 @@
    "어떤 경우에도 당일 안에 전량 정리합니다. 종가까지 들고 가는 것이 모든 방법 중 가장 나쁩니다. 약세장 38건에서는 시초가 평균 +62%가 종가에 +25%로 줄었습니다."
   ]
  ],
- "updated_at": "2026-12-20 16:00"
+ "updated_at": "2026-12-20 16:00",
+ "warnings": []
 }

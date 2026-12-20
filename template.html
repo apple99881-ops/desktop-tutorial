@@ -211,6 +211,8 @@ tr.em td{background:var(--go-soft);font-weight:600}
 .res-t{font:700 11.5px/1 var(--f-body);padding:4px 6px;border-radius:5px;white-space:nowrap}
 .res-수익{background:var(--go-soft);color:var(--go)} .res-손실{background:var(--up-soft);color:var(--up)}
 .res-피함{background:var(--panel2);color:var(--ink)} .res-놓침{background:var(--amber-soft);color:var(--amber)}
+.res-미채점{background:var(--panel2);color:var(--mute)}
+.warnbar{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-weight:600;font-size:13px}
 .foot{font-size:12.5px;color:var(--mute);line-height:1.6}
 /* 하단 탭 */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);
@@ -375,7 +377,11 @@ const IPOCalc = (function(){
   const tier = (R,s,weak) => s>=propMin(R,weak)?'prop':s>=R.subscribe.min_score?'eq':'pass';
   const took = (R,s) => s!=null && s>=R.subscribe.min_score;
   const trailPct = (R,weak) => Math.round((weak?R.sell.trail_weak:R.sell.trail_normal)*100);
-  return {step,scoreParts,sum,propMin,tier,took,trailPct};
+  // 마통 손익분기 수익률: 이자율 i(증거금 대비 일할)와 매도세 t 를 넘겨야 이익. r - (1+r)t > i  ⇔  r > (i+t)/(1-t)
+  const breakeven = (i,t) => (i+t)/(1-t);
+  // 1주당 비용 후 손익(원): 공모가 off, 수익률 r, 매도세 t
+  const netPerShare = (off,r,t) => off*r - off*(1+r)*t;
+  return {step,scoreParts,sum,propMin,tier,took,trailPct,breakeven,netPerShare};
 })();
 if(typeof module!=='undefined') module.exports=IPOCalc;
 </script>
@@ -392,8 +398,8 @@ const cls = v => v>0?'up':v<0?'down':'';
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const D = s => s ? new Date(String(s).replace(/\./g,'-')+'T00:00:00') : null;
 const WK = ['일','월','화','수','목','금','토'];
-const md = d => (d.getMonth()+1)+'/'+d.getDate();
-const mdw = d => md(d)+'('+WK[d.getDay()]+')';
+const md = d => d ? (d.getMonth()+1)+'/'+d.getDate() : '—';
+const mdw = d => d ? md(d)+'('+WK[d.getDay()]+')' : '—';
 const gen = new Date(B.generated+'T00:00:00');
 const nowD = new Date(); nowD.setHours(0,0,0,0);
 const today = nowD>gen ? nowD : gen;               // 갱신이 늦어도 '오늘'은 실제 날짜 기준
@@ -422,6 +428,7 @@ const tierOfScore = s => C.tier(R,s,weak);
 const VL = {prop:'균등+비례 청약', eq:'균등만 청약', pass:'패스', wait:'결과 대기'};
 function verdict(it){
   if(it.spac) return {tier:'pass', why:'스팩은 1주 수익 중앙값(약 150원)이 청약수수료보다 작습니다'};
+  if(it.reit) return {tier:'pass', why:'리츠는 과거 통계 표본 밖이라 채점하지 않습니다'};
   if(it.score!=null){
     const t=tierOfScore(it.score), pe=peerOf(it);
     const why = t==='pass' ? `${it.score}점. 같은 점수대 첫날 종가 승률 ${pctp(pe.close_win)}`
@@ -431,11 +438,6 @@ function verdict(it){
   if(it.offer_fixed && it.offer && it.band_lo && it.offer<it.band_lo) return {tier:'pass', why:`공모가가 희망가 하단(${won(it.band_lo)}원) 아래로 확정됐습니다`};
   return {tier:'wait', why:`수요예측 결과가 공시되면 자동으로 채점됩니다 (${it.fcst_end?('마감 '+it.fcst_end.slice(5)):'일정 미정'})`};
 }
-function sellHow(it){
-  if(it.sell_plan && !it.userScored) return it.sell_plan.how;
-  if(C.took(R,it.score)) return weak ? `절반은 동시호가, 절반은 장중 고점 대비 −${TRW}% 이탈 시 매도(늦어도 ${DL})` : `장중 고점 대비 −${TRN}% 이탈 시 매도(늦어도 ${DL})`;
-  return '장전 동시호가(08:30~09:00)에 전량 매도';
-}
 function applyOv(){
   items.forEach(it=>{ const o=S.ov[it.no]; if(!o||it.spac||(it.score!=null&&!it.userScored)) return;
     it.inst_comp=o.c; it.lockup=o.l; it.offer=o.o; it.calc_offer=o.o; it.offer_fixed=true;
@@ -443,7 +445,7 @@ function applyOv(){
 }
 const mainUw = it => (it.underwriters||[]).slice().sort((a,b)=>(b.shares_lo||0)-(a.shares_lo||0))[0]||{};
 const defaultAcc = u => Math.max(50000, Math.min(1200000, Math.round((u.shares_lo||0)/2/10000)*10000));
-const propOf = it => it.prop_comp || (it.retail_comp_pred? Math.round(it.retail_comp_pred*2) : (it.score!=null&&M.retail_comp_med_by_score[it.score]? Math.round(M.retail_comp_med_by_score[it.score]*2) : 2000));
+const propOf = it => it.prop_comp || (it.retail_comp? Math.round(it.retail_comp*2) : it.retail_comp_pred? Math.round(it.retail_comp_pred*2) : (it.score!=null&&M.retail_comp_med_by_score[it.score]? Math.round(M.retail_comp_med_by_score[it.score]*2) : 2000));
 const daysOf = it => { const e=D(it.sub_end), r=D(it.refund); return e&&r ? Math.max(1,Math.round((r-e)/864e5)) : 2; };
 
 // 종목별 청약 계획: 손실 0 우선 → 마통은 '나쁜 경우(하위 10%)' 수익으로도 이자를 넘길 때만
@@ -451,7 +453,7 @@ function plan(it){
   const v=verdict(it), u=mainUw(it), off=it.calc_offer||0, mr=(it.margin_rate||50)/100;
   const minDep=Math.round(10*off*mr), limDep=(u.limit_hi||Infinity)*off*mr;
   const pe=peerOf(it), propC=propOf(it), days=daysOf(it), rate=(+S.rate||0)/100;
-  const be = propC*mr*rate*days/365;
+  const be = C.breakeven(propC*mr*rate*days/365, TAX0);
   const acc=defaultAcc(u), eq=(u.shares_lo||0)/2/acc;
   let cashUse=minDep, loanUse=0, loanOK=false;
   if(v.tier==='prop' && pe){
@@ -474,6 +476,9 @@ function phase(it){
 }
 
 // ---------- 헤더 · 시장 ----------
+if((B.warnings||[]).length){ const w=document.createElement('div'); w.className='warnbar'; w.setAttribute('role','alert');
+  w.innerHTML=B.warnings.map(x=>esc(x.text)+(x.items&&x.items.length?` (${x.items.map(i=>esc(i.name||i.no)).join(', ')})`:'')).join('<br>');
+  $('#mkt').after(w); }
 $('#stamp').innerHTML = `${esc(B.updated_at||B.generated)} 갱신` + (staleH>=12 ? `<br><b style="color:var(--up)">${staleH>=48?Math.floor(staleH/24)+'일':staleH+'시간'}째 갱신되지 않았습니다</b>` : '');
 function spark(vals){
   const w=300,h=44,mn=Math.min(...vals),mx=Math.max(...vals), x=i=>i/(vals.length-1)*w, y=v=>h-4-(v-mn)/(mx-mn||1)*(h-8);
@@ -505,7 +510,7 @@ function sellSteps(it){
 }
 function heldRow(it,pe,prefix){
   const held=+S.held[it.no]||0, r=pe?pe.open_med:null;
-  return `<label class="heldrow"><span>배정받은 주식 수${held&&r!=null?`<br>보통의 경우 차익 <b class="num ${cls(r)}">${won(held*it.offer*r*(1-TAX0))}원</b>`:''}</span><input type="number" inputmode="numeric" min="0" id="${prefix}-${esc(it.no)}" data-held="${esc(it.no)}" value="${held||''}" placeholder="0"></label>`;
+  return `<label class="heldrow"><span>배정받은 주식 수${held&&r!=null?`<br>보통의 경우 차익 <b class="num ${cls(r)}">${won(held*C.netPerShare(it.offer,r,TAX0)-FEE0)}원</b>`:''}</span><input type="number" inputmode="numeric" min="0" id="${prefix}-${esc(it.no)}" data-held="${esc(it.no)}" value="${held||''}" placeholder="0"></label>`;
 }
 function subBig(it,p){
   if(p.v.tier==='prop') return `<span class="num">${man(p.dep)}원</span> 넣기<small>${esc(p.u.broker)} · 약 ${p.sh.toFixed(1)}주 예상 · ${p.loanUse?`마통 ${man(p.loanUse)}원 포함(이자 약 ${won(p.interest)}원)`:'현금만, 마통은 쓰지 않기'}</small>`;
@@ -681,7 +686,7 @@ function calc(){
   const eq=q>=10?(u.shares_lo||0)/2/acc:0, pr=q>=10?q/prop:0, tot=eq+pr;
   const pe=peerOf(it)||Object.assign({label:'점수 미정, 6~7점 가정'},B.score_tbl[2][weak?'weak':'all']);
   const pnl=r=>tot*off*r-tot*off*(1+r)*tax-fee-interest;
-  const be=prop*mr*rate*days/365, needOne=prop*off*mr;
+  const be=C.breakeven(prop*mr*rate*days/365, tax), needOne=prop*off*mr;
   if(q<10){ $('#cHead').innerHTML=`<b class="big">0주</b><br><span class="small">최소 10주, ${won(10*off*mr)}원부터 청약할 수 있습니다.</span>`; $('#cRes').innerHTML=''; $('#cReco').innerHTML=''; return; }
   $('#cHead').innerHTML=`받는 주식 <b class="big">약 ${tot.toFixed(1)}주</b><br><span class="small">보통의 경우 <b class="num ${cls(pnl(pe.open_med))}">${won(pnl(pe.open_med))}원</b>, 나쁜 경우 <b class="num ${cls(pnl(pe.open_p10))}">${won(pnl(pe.open_p10))}원</b> (이자·수수료 차감 후)</span>`;
   $('#cRes').innerHTML=[
@@ -758,10 +763,10 @@ function renderStatic(){
   bars('#holdBars',B.sell_tbl.filter(r=>HN[r.name[0]]&&r.name[1]===' ').map(r=>[HN[r.name[0]],r.median]),v=>pct(v),{color:true});
   $('#regTbl').innerHTML=`<tr><th>코스피 / 코스닥</th><th>건수</th><th>시초가 승률</th><th>시초가 중앙값</th><th>종가 손실률</th></tr>`+B.regime.cross.map(r=>`<tr class="${r.kospi===M.regime_kospi&&r.kosdaq===M.regime_kosdaq?'em':''}"><td>${esc(r.kospi)} / ${esc(r.kosdaq)}</td><td class="n">${r.n}</td><td class="n">${pctp(r.open_win)}</td><td class="n">${pct(r.open_med)}</td><td class="n">${pctp(r.loss)}</td></tr>`).join('');
   { const tally={}; const rows=B.recent.map(r=>{ const took=C.took(R,r.score), win=(r.r_open||0)>0;
-      const res=took?(win?'수익':'손실'):(win?'수익 놓침':'손실 피함'); tally[res]=(tally[res]||0)+1;
-      return `<div><span class="num mute">${esc(r.date)}</span><span>${esc(r.name)}<span class="mute tiny" style="display:block">${r.score??'—'}점 · ${took?'청약':'패스'}</span></span><span class="num ${cls(r.r_open)}">${pct(r.r_open)}</span><span class="num ${cls(r.r_close1)}">${pct(r.r_close1)}</span><span><span class="res-t res-${res.split(' ').pop()}">${res}</span></span></div>`; });
+      const res=r.score==null?'미채점':took?(win?'수익':'손실'):(win?'수익 놓침':'손실 피함'); tally[res]=(tally[res]||0)+1;
+      return `<div><span class="num mute">${esc(r.date)}</span><span>${esc(r.name)}<span class="mute tiny" style="display:block">${r.score==null?'미채점':`${r.score}점 · ${took?'청약':'패스'}`}</span></span><span class="num ${cls(r.r_open)}">${pct(r.r_open)}</span><span class="num ${cls(r.r_close1)}">${pct(r.r_close1)}</span><span><span class="res-t res-${res.split(' ').pop()}">${res}</span></span></div>`; });
     $('#recent').innerHTML=`<div class="h"><span>상장</span><span>종목 · 보드 판정</span><span>시초가</span><span>종가</span><span>결과</span></div>`+rows.join('');
-    $('#recentSub').textContent=['수익','손실','손실 피함','수익 놓침'].map(k=>`${k} ${tally[k]||0}`).join(' · ')+' · 판정은 6점 이상 청약 기준(점수는 상장 당시 공시로 다시 계산)'; }
+    $('#recentSub').textContent=['수익','손실','손실 피함','수익 놓침','미채점'].filter(k=>k!=='미채점'||tally[k]).map(k=>`${k} ${tally[k]||0}`).join(' · ')+` · 판정은 ${MIN}점 이상 청약 기준(점수는 상장 당시 공시로 다시 계산)`; }
   $('#foot').innerHTML=B.footer+`<br><b>자동 갱신</b> 일정·수요예측 결과·청약 경쟁률·지수는 매일 자동으로 다시 읽어 옵니다(마지막 갱신 ${esc(B.updated_at||B.generated)}). 점수별 승률·매도 방법 같은 과거 통계 표는 ${esc(B.stats_asof||'')} 기준으로 고정돼 있습니다.<br><b>이 보드의 가정</b> 계좌 1개, 손실 회피 우선, 마통 이자는 청약 마감일부터 환불일까지 일할 계산. 균등 배정 수는 청약건수 가정에 따라 달라집니다.`;
 }
 
