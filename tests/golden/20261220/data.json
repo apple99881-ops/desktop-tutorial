@@ -1640,15 +1640,6 @@
   }
  ],
  "market": {
-  "bear_ev": {
-   "crash_l3": 0.8125,
-   "crash_n": 76,
-   "crash_w45": 1.0,
-   "l3": 0.570093,
-   "n": 181,
-   "w45": 0.979167,
-   "w6": 1.0
-  },
   "hist_min_mkt20": -0.247554,
   "hot5": 0.4620285714285714,
   "kosdaq_20d": 0.15679593606740183,
@@ -1904,22 +1895,23 @@
   "regime_kosdaq": "약세장",
   "regime_kospi": "약세장",
   "regime_note": "20일 +15.7% 반등 중이지만 아직 120일 평균선 아래라 약세장으로 분류",
-  "retail_comp_med": 1000.82,
+  "retail_comp_med": 1001.23,
   "retail_comp_med_by_score": {
-   "-1": 48.495,
-   "-2": 4.04,
+   "-1": 75.07,
+   "-2": 13.26,
+   "-3": 57.15,
    "-4": 2.4,
-   "0": 80.96,
-   "1": 23.32,
-   "10": 2427.23,
-   "2": 14.99,
-   "3": 522.99,
+   "0": 100.41,
+   "1": 21.3,
+   "10": 2316.11,
+   "2": 19.69,
+   "3": 111.97,
    "4": 459.06,
-   "5": 638.05,
-   "6": 1179.72,
-   "7": 1348.53,
-   "8": 1461.59,
-   "9": 1876.1
+   "5": 678.45,
+   "6": 968.46,
+   "7": 1311.65,
+   "8": 1430.78,
+   "9": 1922.75
   },
   "weak_regime": true
  },
@@ -1928,12 +1920,6 @@
   "auc_big": 0.924,
   "auc_loss": 0.875,
   "n_train": 543,
-  "retail_coef": {
-   "hot5": 0.492,
-   "lockup": 0.012,
-   "log_amt": -0.029,
-   "log_comp": 1.167
-  },
   "retail_resid": 1.062268
  },
  "pb_sub": "토스증권 Open API 1분봉 · 2023~2026년 상장 277건 · 공모가 대비, 비용 제외 · 트레일링은 스톱가 체결 가정(실제는 슬리피지 발생)",
@@ -2424,136 +2410,145 @@
   "version": 3
  },
  "sample": {
-  "B": 257,
-  "core": 551,
-  "from": "2019-09-05",
-  "to": "2026-11-16",
-  "weak": 74
+  "B": 262,
+  "from": "2023-06-29",
+  "to": "2026-12-11",
+  "weak": 121
  },
  "score_tbl": [
   {
    "all": {
-    "close_win": 0.979592,
-    "n": 49,
-    "open_mean": 1.728446,
-    "open_med": 1.666667,
-    "open_p10": 0.773461,
-    "open_p25": 1.051282,
-    "open_p75": 2.325,
+    "close_loss": 0.022222,
+    "close_win": 0.977778,
+    "n": 45,
+    "open_mean": 1.693736,
+    "open_med": 1.571429,
+    "open_p10": 0.760804,
+    "open_p25": 0.98366,
+    "open_p75": 2.418182,
     "open_p90": 3.0,
     "open_win": 1.0
    },
    "bucket": "9+",
    "weak": {
+    "close_loss": 0.0,
     "close_win": 1.0,
-    "n": 10,
-    "open_mean": 1.280407,
-    "open_med": 1.0,
-    "open_p10": 0.694433,
-    "open_p25": 1.0,
-    "open_p75": 1.752604,
-    "open_p90": 1.8777,
+    "n": 5,
+    "open_mean": 1.276767,
+    "open_med": 1.571429,
+    "open_p10": 0.578363,
+    "open_p25": 0.717647,
+    "open_p75": 1.78125,
+    "open_p90": 1.8093,
     "open_win": 1.0
    }
   },
   {
    "all": {
-    "close_win": 0.9,
-    "n": 30,
-    "open_mean": 1.264697,
-    "open_med": 1.058497,
-    "open_p10": 0.480414,
-    "open_p25": 0.694107,
-    "open_p75": 1.940556,
-    "open_p90": 2.378,
+    "close_loss": 0.088235,
+    "close_win": 0.911765,
+    "n": 34,
+    "open_mean": 1.250889,
+    "open_med": 1.138333,
+    "open_p10": 0.45861,
+    "open_p25": 0.690181,
+    "open_p75": 1.783333,
+    "open_p90": 2.313269,
     "open_win": 1.0
    },
    "bucket": "8",
    "weak": {
-    "close_win": 0.875,
-    "n": 8,
-    "open_mean": 0.705116,
-    "open_med": 0.618,
-    "open_p10": 0.471231,
-    "open_p25": 0.548077,
-    "open_p75": 0.94148,
-    "open_p90": 0.988562,
+    "close_loss": 0.142857,
+    "close_win": 0.857143,
+    "n": 7,
+    "open_mean": 1.045538,
+    "open_med": 0.68913,
+    "open_p10": 0.525647,
+    "open_p25": 0.618,
+    "open_p75": 1.390145,
+    "open_p90": 2.119866,
     "open_win": 1.0
    }
   },
   {
    "all": {
-    "close_win": 0.905405,
-    "n": 74,
-    "open_mean": 0.941878,
-    "open_med": 0.749324,
-    "open_p10": 0.336167,
-    "open_p25": 0.461659,
-    "open_p75": 1.228571,
-    "open_p90": 1.875937,
-    "open_win": 0.986486
+    "close_loss": 0.141026,
+    "close_win": 0.858974,
+    "n": 78,
+    "open_mean": 0.886028,
+    "open_med": 0.741971,
+    "open_p10": 0.294643,
+    "open_p25": 0.439033,
+    "open_p75": 1.186728,
+    "open_p90": 1.975812,
+    "open_win": 0.948718
    },
    "bucket": "6-7",
    "weak": {
-    "close_win": 0.92,
-    "n": 25,
-    "open_mean": 0.658873,
-    "open_med": 0.488372,
-    "open_p10": 0.102222,
-    "open_p25": 0.323529,
-    "open_p75": 0.928302,
-    "open_p90": 1.086,
-    "open_win": 1.0
+    "close_loss": 0.225806,
+    "close_win": 0.774194,
+    "n": 31,
+    "open_mean": 0.809664,
+    "open_med": 0.666667,
+    "open_p10": 0.248,
+    "open_p25": 0.34,
+    "open_p75": 1.002612,
+    "open_p90": 2.035714,
+    "open_win": 0.935484
    }
   },
   {
    "all": {
-    "close_win": 0.72,
-    "n": 25,
-    "open_mean": 0.484681,
-    "open_med": 0.333333,
-    "open_p10": 0.0,
-    "open_p25": 0.2,
-    "open_p75": 0.717273,
-    "open_p90": 1.072361,
-    "open_win": 0.84
+    "close_loss": 0.322581,
+    "close_win": 0.645161,
+    "n": 31,
+    "open_mean": 0.633541,
+    "open_med": 0.328571,
+    "open_p10": -0.038462,
+    "open_p25": 0.178116,
+    "open_p75": 1.169297,
+    "open_p90": 1.75,
+    "open_win": 0.806452
    },
    "bucket": "5",
    "weak": {
-    "close_win": 0.75,
-    "n": 4,
-    "open_mean": 0.136887,
-    "open_med": 0.127941,
-    "open_p10": 0.0,
-    "open_p25": 0.0,
-    "open_p75": 0.264828,
-    "open_p90": 0.280931,
-    "open_win": 0.5
+    "close_loss": 0.363636,
+    "close_win": 0.590909,
+    "n": 22,
+    "open_mean": 0.608977,
+    "open_med": 0.296813,
+    "open_p10": -0.034615,
+    "open_p25": 0.057059,
+    "open_p75": 1.134126,
+    "open_p90": 1.588333,
+    "open_win": 0.772727
    }
   },
   {
    "all": {
-    "close_win": 0.392405,
-    "n": 79,
-    "open_mean": 0.214686,
-    "open_med": 0.019355,
-    "open_p10": -0.172905,
-    "open_p25": -0.108194,
-    "open_p75": 0.328551,
-    "open_p90": 0.781818,
-    "open_win": 0.518987
+    "close_loss": 0.567568,
+    "close_win": 0.432432,
+    "n": 74,
+    "open_mean": 0.231772,
+    "open_med": 0.021344,
+    "open_p10": -0.174398,
+    "open_p25": -0.116151,
+    "open_p75": 0.371676,
+    "open_p90": 0.893213,
+    "open_win": 0.527027
    },
    "bucket": "≤4",
    "weak": {
-    "close_win": 0.074074,
-    "n": 27,
-    "open_mean": 0.023445,
-    "open_med": -0.02439,
-    "open_p10": -0.147714,
-    "open_p25": -0.1,
-    "open_p75": 0.0765,
-    "open_p90": 0.234295,
-    "open_win": 0.407407
+    "close_loss": 0.607143,
+    "close_win": 0.392857,
+    "n": 56,
+    "open_mean": 0.256981,
+    "open_med": -0.000312,
+    "open_p10": -0.173801,
+    "open_p25": -0.120088,
+    "open_p75": 0.389176,
+    "open_p90": 1.012045,
+    "open_win": 0.464286
    }
   }
  ],
@@ -2692,7 +2687,27 @@
   "open_med": 0.074,
   "open_win": 0.866
  },
- "stats_asof": "2026-11-16",
+ "stats_asof": "2026-12-11",
+ "stats_meta": {
+  "basis": "현행 제도(B_60-400)·비스팩·비리츠, 청약 마감 시점 점수(hot5 는 마감일 이전 상장만), 약세 = rules.json regime 을 마감일 직전 코스닥에 적용",
+  "kept": {
+   "regime.cross": "연구용 국면표(ipo/regime.py) 그대로",
+   "sell_tbl·pb_table·intra_b·dayone·timeline·playbook": "분봉·백테스트(ipo/backtest_dayone.py 등) 결과 그대로, 구 기준(구제도·코스피 포함 가능)"
+  },
+  "panel_sha": "bcc162c66fea",
+  "rules_regime": {
+   "_설명": "약세장 단일 기준(T003 GU3=D2). 보드·화면·연구 통계(ipo/export_base.py)가 함께 읽는다. 코스닥 지수만 쓴다.",
+   "crash_days": 20,
+   "crash_le": -0.1,
+   "index": "KOSDAQ",
+   "ma_days": 120,
+   "min_weak_peer_n": 20,
+   "mom_days": 60,
+   "weak_rule": "종가<ma_days 평균 & mom_days 수익률<0, 또는 crash_days 수익률<=crash_le"
+  },
+  "script": "ipo/export_base.py",
+  "script_sha": "9b77f9c5fd3b"
+ },
  "timeline": [
   [
    "전날",

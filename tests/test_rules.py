@@ -1,5 +1,6 @@
 """규칙·결함 수정 단위 시험(저장 페이지에 없는 경우들)."""
 import importlib.util
+import json
 import os
 import shutil
 import sys
@@ -121,6 +122,19 @@ class Regime(unittest.TestCase):
         self.assertFalse(U.regime_of(self.series(path))["crash"])          # −9%는 −10% 기준에서 급락 아님
         g = dict(U.RULES["regime"], crash_le=-0.08)
         self.assertTrue(U.regime_of(self.series(path), g)["crash"])        # 기준을 바꾸면 결과가 따라감
+
+
+class BaseStats(unittest.TestCase):
+    """base.json 통계가 지금 규칙(약세 기준)으로 만들어졌는지(ipo/export_base.py, T003 D)."""
+
+    def test_stats_follow_rules(self):
+        with open(os.path.join(H.ROOT, "data", "base.json"), encoding="utf8") as f:
+            base = json.load(f)
+        meta = base.get("stats_meta") or {}
+        regime = dict(U.RULES["regime"])
+        self.assertEqual(meta.get("rules_regime"), regime, "rules.json regime 을 바꿨으면 ipo/export_base.py 로 base.json 을 다시 만드세요")
+        self.assertNotIn("retail_coef", base.get("model", {}))     # 경쟁률 계수는 rules.json 한 곳
+        self.assertEqual([r["bucket"] for r in base["score_tbl"]], ["9+", "8", "6-7", "5", "≤4"])
 
 
 class Wording(unittest.TestCase):
