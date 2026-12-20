@@ -9,8 +9,12 @@ data/base.json(고정 통계) + template.html 로 index.html 을 다시 만든�
   python3 scripts/update.py            # 실제 수집
   IPO_FIXTURE_DIR=dir python3 ...      # 저장해 둔 페이지로 시험
   IPO_TODAY=2026-11-17                 # 기준일 고정(시험용)
+  IPO_NOW="2026-11-17 09:00"           # 갱신 시각 고정(시험용)
+  IPO_OUT_DIR=dir                      # 결과(index.html·data/*.json)를 이 폴더에 씀. 이전 보드·기록도 여기서 읽음
+  IPO_RECORD_DIR=dir                   # 실제 수집한 원본 페이지를 시험용 이름으로 저장
 """
 import datetime as dt
+import gzip
 import html
 import json
 import math
@@ -27,6 +31,8 @@ BASE38 = "https://www.38.co.kr/html/fund/index.htm"
 FCHART = "https://fchart.stock.naver.com/sise.nhn?symbol={}&timeframe=day&count=300&requestType=0"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36"}
 FIX = os.environ.get("IPO_FIXTURE_DIR")
+REC = os.environ.get("IPO_RECORD_DIR")
+OUT = os.environ.get("IPO_OUT_DIR") or ROOT  # 결과를 쓰는 곳(운영은 저장소 자체)
 # 일반청약 경쟁률 추정식(기존 모형 계수, 절편은 기존 산출값에서 역산)
 RC = {"b0": -1.5432, "log_comp": 1.167, "lockup": 0.012, "hot5": 0.492, "log_amt": -0.029}
 
@@ -53,7 +59,13 @@ def fixture_name(url):
 def fetch(url, enc="euc-kr"):
     if FIX:
         path = os.path.join(FIX, fixture_name(url))
-        return open(path, "rb").read().decode(enc, "replace") if os.path.exists(path) else None
+        if os.path.exists(path + ".gz"):
+            with gzip.open(path + ".gz", "rb") as f:
+                return f.read().decode(enc, "replace")
+        if not os.path.exists(path):
+            return None
+        with open(path, "rb") as f:
+            return f.read().decode(enc, "replace")
     ctx = ssl.create_default_context()
     if "38.co.kr" in url:
         ctx.set_ciphers("DEFAULT:!DH:!DHE")  # 서버의 약한 DH 키를 피한다(인증서 검증은 유지)
@@ -61,7 +73,12 @@ def fetch(url, enc="euc-kr"):
     for i in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30, context=ctx) as r:
-                return r.read().decode(enc, "replace")
+                raw = r.read()
+            if REC:
+                os.makedirs(REC, exist_ok=True)
+                with gzip.open(os.path.join(REC, fixture_name(url) + ".gz"), "wb", compresslevel=9) as f:
+                    f.write(raw)
+            return raw.decode(enc, "replace")
         except Exception as e:  # noqa: BLE001
             err = e
             time.sleep(2 + 3 * i)
@@ -331,7 +348,7 @@ def finish_item(it, today, hot5):
 # 38커뮤니케이션은 공모를 철회한 종목을 설명 없이 일정표에서 지운다.
 # 그래서 직전 보드에 있던 종목이 사라지면 DART 기타법인 공시 목록에서 철회신고서를 찾아 이유를 붙인다.
 DART_LIST = "https://dart.fss.or.kr/dsac001/mainG.do?selectDate={}&currentPage={}"
-EVENTS = os.path.join(ROOT, "data", "events.json")
+EVENTS = os.path.join(OUT, "data", "events.json")
 GONE_KEEP_DAYS = 14     # 철회·사라짐을 보드에 남겨 두는 기간
 CHANGE_KEEP_DAYS = 7    # 일정 변경 표시를 남겨 두는 기간
 _dart_days = {}
@@ -392,7 +409,8 @@ def find_withdrawal(name, start, end):
 
 def load_events():
     try:
-        ev = json.load(open(EVENTS, encoding="utf8"))
+        with open(EVENTS, encoding="utf8") as f:
+            ev = json.load(f)
     except Exception:
         ev = {}
     return {"gone": ev.get("gone", []), "changes": ev.get("changes", [])}
@@ -400,7 +418,8 @@ def load_events():
 
 def prev_board():
     try:
-        s = open(os.path.join(ROOT, "index.html"), encoding="utf8").read()
+        with open(os.path.join(OUT, "index.html"), encoding="utf8") as f:
+            s = f.read()
         m = re.search(r'<script id="data" type="application/json">(.*?)</script>', s, re.S)
         return json.loads(m.group(1)) if m else {}
     except Exception as e:  # noqa: BLE001
@@ -428,12 +447,12 @@ def track_events(items, listed_nos, today):
                            "sub_start": p.get("sub_start"), "sub_end": p.get("sub_end")})
     for g in ev["gone"]:
         if g.get("kind") != "철회" or not g.get("date"):
-            since = pdate(g["since"]) or today
+            since = pdate(g.get("since")) or today
             hit = find_withdrawal(g["name"], max(since - dt.timedelta(days=7), today - dt.timedelta(days=GONE_KEEP_DAYS + 7)), today)
             if hit and (hit.get("date") or g.get("kind") != "철회"):
                 g.update(hit)
                 log("DART 철회 확인:", g["name"], hit)
-    ev["gone"] = [g for g in ev["gone"] if g["no"] not in cur and (today - pdate(g["since"])).days <= GONE_KEEP_DAYS]
+    ev["gone"] = [g for g in ev["gone"] if g["no"] not in cur and (today - (pdate(g.get("since")) or today)).days <= GONE_KEEP_DAYS]
 
     for no, it in cur.items():
         p = prev_items.get(no)
@@ -442,11 +461,10 @@ def track_events(items, listed_nos, today):
             if not any(c["no"] == no and c["to"] == ch["to"] for c in ev["changes"]):
                 ev["changes"].append(ch)
                 log("일정 변경:", it["name"], ch["from"], "→", ch["to"])
-    ev["changes"] = [c for c in ev["changes"] if c["no"] in cur and (today - pdate(c["since"])).days <= CHANGE_KEEP_DAYS]
+    ev["changes"] = [c for c in ev["changes"] if c["no"] in cur and (today - (pdate(c.get("since")) or today)).days <= CHANGE_KEEP_DAYS]
     for c in ev["changes"]:
         cur[c["no"]]["changed"] = c
-    json.dump(ev, open(EVENTS, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    return ev
+    return ev  # 저장은 main 끝에서 다른 결과물과 함께 한다
 
 
 # ---------------------------------------------------------------- 시장
@@ -542,14 +560,33 @@ def write_board_json(data, today):
         "최근상장_검증": track, "검증_요약": tally,
         "출처": "38커뮤니케이션(일정·수요예측·청약), DART(철회), 네이버 금융 차트(지수). 과거 통계는 data/base.json",
     }
-    with open(os.path.join(ROOT, "data", "board.json"), "w", encoding="utf8") as f:
-        json.dump(board, f, ensure_ascii=False, indent=1)
     return board
+
+
+# ---------------------------------------------------------------- 저장
+def write_all(files):
+    """임시 파일에 먼저 모두 쓴 뒤 os.replace 로 바꾼다."""
+    tmps = []
+    try:
+        for rel, text in files.items():
+            path = os.path.join(OUT, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf8", newline="\n") as f:
+                f.write(text)
+            tmps.append((tmp, path))
+    except Exception:
+        for tmp, _ in tmps:
+            os.remove(tmp)
+        raise
+    for tmp, path in tmps:
+        os.replace(tmp, path)
 
 
 # ---------------------------------------------------------------- 실행
 def main():
-    now = dt.datetime.now(KST)
+    now = dt.datetime.strptime(os.environ["IPO_NOW"], "%Y-%m-%d %H:%M").replace(tzinfo=KST) if os.environ.get("IPO_NOW") \
+        else dt.datetime.now(KST)
     today = pdate(os.environ.get("IPO_TODAY")) or now.date()
     base = json.load(open(os.path.join(ROOT, "data", "base.json"), encoding="utf8"))
 
@@ -561,7 +598,8 @@ def main():
     r1 = {no: c for no, c in list_rows("r1", [1, 2, 3])}
     nw = list_rows("nw", [1, 2])
     # 청약이 끝난 지 3주 넘은 종목은 이미 상장했으므로 상세를 읽지 않는다
-    sched = [(no, c) for no, c in list_rows("k", [1, 2]) if (prange(c[1])[1] - today).days >= -21] + list_rows("r", [1])
+    sched = [(no, c) for no, c in list_rows("k", [1, 2])
+             if prange(c[1])[1] and (prange(c[1])[1] - today).days >= -21] + list_rows("r", [1])
     if not nw or not sched:
         sys.exit("일정 목록을 받지 못했습니다. index.html 을 바꾸지 않습니다.")
 
@@ -616,7 +654,7 @@ def main():
         items.append(finish_item(it, today, hot5))
         if not FIX:
             time.sleep(0.4)
-    if not items or (not FIX and fail > len(nos) / 2):
+    if not items or fail > len(nos) / 2:
         sys.exit(f"종목 상세를 충분히 받지 못했습니다({fail}/{len(nos)} 실패). index.html 을 바꾸지 않습니다.")
     far = dt.date(2999, 1, 1)
     items.sort(key=lambda it: (pdate(it["listing"]) or far, pdate(it["sub_start"]) or far))
@@ -635,15 +673,21 @@ def main():
              kosdaq_60d=rq["r60"], regime_note=regime_note(rq))
     data["market"], data["recent"], data["items"] = m, recent, items
 
-    tpl = open(os.path.join(ROOT, "template.html"), encoding="utf8").read()
+    with open(os.path.join(ROOT, "template.html"), encoding="utf8") as f:
+        tpl = f.read()
     if tpl.count("/*DATA*/") != 1:
         sys.exit("template.html 에 /*DATA*/ 자리가 정확히 하나 있어야 합니다.")
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     page = "<!doctype html>\n<html lang=\"ko\"><head><meta charset=\"utf-8\">" \
            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\"></head><body>\n" \
            + tpl.replace("/*DATA*/", blob) + "\n</body></html>\n"
-    open(os.path.join(ROOT, "index.html"), "w", encoding="utf8").write(page)
-    write_board_json(data, today)
+    board = write_board_json(data, today)
+    # 모든 결과물을 메모리에서 다 만든 뒤 한꺼번에 바꾼다(중간 실패로 일부만 바뀌는 일 방지)
+    write_all({
+        "index.html": page,
+        os.path.join("data", "board.json"): json.dumps(board, ensure_ascii=False, indent=1),
+        os.path.join("data", "events.json"): json.dumps(ev, ensure_ascii=False, indent=1),
+    })
     log(f"완료: 종목 {len(items)}개(상세 실패 {fail}) · 최근 상장 {len(recent)}건 · 코스닥 {kq[-1]} · "
         f"{'약세장' if m['weak_regime'] else '보통장'} 모드 · hot5 {hot5:.3f}")
     for it in items:

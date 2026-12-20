@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - "scripts/**"
+      - "tests/**"
       - "template.html"
       - "data/base.json"
       - ".github/workflows/update.yml"
@@ -25,7 +26,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - name: 시험(저장해 둔 페이지로 수집·채점 확인)
+        run: python3 -m unittest discover -s tests -v
       - name: 공시·지수 수집 후 index.html 다시 만들기
+        # 작업 브랜치에서는 시험만 하고 실제 수집은 하지 않는다
+        if: github.ref == 'refs/heads/main'
         run: python3 scripts/update.py
       - name: 바뀐 내용 저장
         # 작업 브랜치에서는 만들기만 시험하고 저장하지 않는다(main 과 충돌 방지)
