@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -52,6 +53,23 @@ class FullRun(unittest.TestCase):
         for it in H.page_data(self.out)["items"]:
             if it.get("score") is not None:
                 self.assertEqual(it["score"], sum(it["score_parts"].values()), it["name"])
+
+
+class ScreenCalc(unittest.TestCase):
+    """화면(JS) 계산이 파이썬과 같은지. CI 에서는 node 가 반드시 있어야 한다."""
+
+    def test_js_matches_python(self):
+        node = shutil.which("node")
+        if not node:
+            if os.environ.get("CI"):
+                self.fail("CI 에 node 가 없습니다")
+            self.skipTest("node 없음")
+        rc, err, out = H.run_update(CASE)
+        self.assertEqual(rc, 0, err)
+        r = subprocess.run([node, os.path.join(H.HERE, "calc_check.js"), out], capture_output=True, timeout=60)
+        msg = r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
+        self.assertEqual(r.returncode, 0, msg)
+        self.assertGreater(json.loads(r.stdout.decode("utf-8"))["checked_items"], 0, msg)
 
 
 class Isolation(unittest.TestCase):

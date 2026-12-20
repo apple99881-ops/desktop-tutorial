@@ -2301,6 +2301,84 @@
    }
   ]
  },
+ "rules": {
+  "_설명": "보드 규칙의 단일 출처. scripts/update.py 와 template.html(화면 계산)이 모두 이 파일을 쓴다. 숫자를 바꾸면 시험(tests)이 기준 결과와 달라졌다고 알려 준다.",
+  "cost": {
+   "sell_tax": 0.0022,
+   "sub_fee": 2000
+  },
+  "hot5": {
+   "default": 0.3,
+   "min_n": 3,
+   "window": 5
+  },
+  "retail_model": {
+   "_설명": "일반청약 경쟁률 추정 exp(b0 + Σ계수×값). 계수는 ipo/build_board.py 의 회귀 결과, b0 는 기존 산출값에서 역산",
+   "b0": -1.5432,
+   "hot5": 0.492,
+   "lockup": 0.012,
+   "log_amt": -0.029,
+   "log_comp": 1.167
+  },
+  "score": {
+   "_설명": "각 표는 [문턱, 점수] 를 큰 문턱부터. 값이 문턱 이상인 첫 줄의 점수, 없으면 0",
+   "amount_large": -1,
+   "amount_large_min_mn": 100000,
+   "amount_small": 1,
+   "amount_small_max_mn": 30000,
+   "cold": -1,
+   "cold_below": 0.2,
+   "hot": 1,
+   "hot_min": 0.6,
+   "inst_comp": [
+    [
+     1000,
+     3
+    ],
+    [
+     500,
+     2
+    ],
+    [
+     200,
+     1
+    ]
+   ],
+   "lockup": [
+    [
+     20,
+     4
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "max": 10,
+   "offer_at_or_above_top": 1,
+   "offer_below_low": -2
+  },
+  "sell": {
+   "deadline": "09:30",
+   "trail_normal": 0.03,
+   "trail_weak": 0.05
+  },
+  "subscribe": {
+   "eq_shares": 10,
+   "min_score": 6,
+   "prop_min_normal": 8,
+   "prop_min_weak": 9
+  },
+  "version": 1
+ },
  "sample": {
   "B": 257,
   "core": 551,

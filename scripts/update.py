@@ -33,8 +33,10 @@ UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/1
 FIX = os.environ.get("IPO_FIXTURE_DIR")
 REC = os.environ.get("IPO_RECORD_DIR")
 OUT = os.environ.get("IPO_OUT_DIR") or ROOT  # 결과를 쓰는 곳(운영은 저장소 자체)
-# 일반청약 경쟁률 추정식(기존 모형 계수, 절편은 기존 산출값에서 역산)
-RC = {"b0": -1.5432, "log_comp": 1.167, "lockup": 0.012, "hot5": 0.492, "log_amt": -0.029}
+# 규칙(점수 문턱·청약·매도·비용·경쟁률 추정 계수)은 data/rules.json 한 곳에서만 정한다
+with open(os.path.join(ROOT, "data", "rules.json"), encoding="utf8") as _f:
+    RULES = json.load(_f)
+RC = RULES["retail_model"]
 
 
 def log(*a):
@@ -274,15 +276,21 @@ def parse_detail(no, doc):
 
 
 # ---------------------------------------------------------------- 점수
+def step(table, v):
+    """[[문턱, 점수], ...](큰 문턱부터)에서 v 가 넘는 첫 점수, 없으면 0"""
+    return next((p for t, p in table if v >= t), 0)
+
+
 def score_parts(it, comp, lock, offer, hot5):
+    S = RULES["score"]
     amt = (it["total_shares_offer"] * offer / 1e6) if it.get("total_shares_offer") else (it.get("amount_mn") or 0)
     lock = lock or 0
     return {
-        "확약률": 4 if lock >= 20 else 3 if lock >= 10 else 2 if lock >= 5 else 1 if lock >= 1 else 0,
-        "기관경쟁률": 3 if comp >= 1000 else 2 if comp >= 500 else 1 if comp >= 200 else 0,
-        "공모가 위치": 1 if offer >= it["band_hi"] else (-2 if offer < it["band_lo"] else 0),
-        "공모규모": 1 if amt <= 30000 else (-1 if amt >= 100000 else 0),
-        "시장분위기(직전5건)": 1 if hot5 >= 0.6 else (-1 if hot5 < 0.2 else 0),
+        "확약률": step(S["lockup"], lock),
+        "기관경쟁률": step(S["inst_comp"], comp),
+        "공모가 위치": S["offer_at_or_above_top"] if offer >= it["band_hi"] else (S["offer_below_low"] if offer < it["band_lo"] else 0),
+        "공모규모": S["amount_small"] if amt <= S["amount_small_max_mn"] else (S["amount_large"] if amt >= S["amount_large_min_mn"] else 0),
+        "시장분위기(직전5건)": S["hot"] if hot5 >= S["hot_min"] else (S["cold"] if hot5 < S["cold_below"] else 0),
     }
 
 
@@ -503,16 +511,22 @@ def pct_s(v, d=0):
     return None if v is None else f"{v * 100:+.{d}f}%"
 
 
+def prop_min_of(weak):
+    sub = RULES["subscribe"]
+    return sub["prop_min_weak"] if weak else sub["prop_min_normal"]
+
+
 def verdict_of(it, prop_min):
+    mn = RULES["subscribe"]["min_score"]
     if it.get("spac"):
         return "패스", "스팩은 1주 수익이 청약수수료보다 작음"
     s = it.get("score")
     if s is not None:
         if s >= prop_min:
             return "균등+비례 청약", f"{s}점 (비례는 {prop_min}점부터)"
-        if s >= 6:
-            return "균등만 청약", f"{s}점 (6점 이상)"
-        return "패스", f"{s}점 (6점 미만)"
+        if s >= mn:
+            return "균등만 청약", f"{s}점 ({mn}점 이상)"
+        return "패스", f"{s}점 ({mn}점 미만)"
     if it.get("offer") and it.get("band_lo") and it["offer"] < it["band_lo"]:
         return "패스", "공모가가 희망가 하단 아래로 확정"
     return "결과 대기", "수요예측 결과 공시 전"
@@ -520,7 +534,9 @@ def verdict_of(it, prop_min):
 
 def write_board_json(data, today):
     m, weak = data["market"], data["market"]["weak_regime"]
-    prop_min = 9 if weak else 8
+    prop_min = prop_min_of(weak)
+    sub, sell, S = RULES["subscribe"], RULES["sell"], RULES["score"]
+    mn = sub["min_score"]
     items = []
     for it in data["items"]:
         v, why = verdict_of(it, prop_min)
@@ -537,7 +553,7 @@ def write_board_json(data, today):
         })
     track, tally = [], {"수익": 0, "손실": 0, "손실 피함": 0, "수익 놓침": 0}
     for r in data["recent"]:
-        took = r.get("score") is not None and r["score"] >= 6
+        took = r.get("score") is not None and r["score"] >= mn
         win = (r.get("r_open") or 0) > 0
         res = ("수익" if win else "손실") if took else ("수익 놓침" if win else "손실 피함")
         tally[res] += 1
@@ -551,9 +567,12 @@ def write_board_json(data, today):
                "보드_모드": f"{'약세장' if weak else '보통장'} 모드 (비례 청약 {prop_min}점부터)", "참고": m.get("regime_note"),
                "직전5건_시초가_평균": pct_s(m["hot5"]),
                "최근_첫날종가_공모가_아래": f"{m['recent_below_offer_close']}/{m['recent_n']}건"},
-        "전략": {"청약": "6점 이상만. 6~7점은 균등 최소(10주)만", "비례": f"{prop_min}점 이상, 마통은 나쁜 경우(하위 10%) 수익으로 이자를 넘길 때만",
-               "매도": "상장일 09:30 전 전량. 예상 시초가가 공모가 이하면 동시호가 전량, 아니면 약세장은 절반 동시호가+절반 고점 대비 -5%, 보통장은 고점 대비 -3%",
-               "점수": "확약률 0~4 + 기관경쟁률 0~3 + 공모가 위치 -2~1 + 공모규모 -1~1 + 직전 5건 분위기 -1~1 (최대 10점)",
+        "전략": {"청약": f"{mn}점 이상만. {mn}~{sub['prop_min_normal'] - 1}점은 균등 최소({sub['eq_shares']}주)만",
+               "비례": f"{prop_min}점 이상, 마통은 나쁜 경우(하위 10%) 수익으로 이자를 넘길 때만",
+               "매도": f"상장일 {sell['deadline']} 전 전량. 예상 시초가가 공모가 이하면 동시호가 전량, 아니면 약세장은 절반 동시호가+절반 고점 대비 "
+                     f"-{sell['trail_weak'] * 100:.0f}%, 보통장은 고점 대비 -{sell['trail_normal'] * 100:.0f}%",
+               "점수": f"확약률 0~{S['lockup'][0][1]} + 기관경쟁률 0~{S['inst_comp'][0][1]} + 공모가 위치 {S['offer_below_low']}~{S['offer_at_or_above_top']}"
+                     f" + 공모규모 {S['amount_large']}~{S['amount_small']} + 직전 {RULES['hot5']['window']}건 분위기 {S['cold']}~{S['hot']} (최대 {S['max']}점)",
                "통계_기준일": data.get("stats_asof")},
         "종목": items,
         "철회": data.get("gone", []),
@@ -616,9 +635,11 @@ def main():
     if len(listed) < 5:
         sys.exit("최근 상장 실적이 5건 미만입니다. index.html 을 바꾸지 않습니다.")
 
+    H5 = RULES["hot5"]
+
     def hot_at(i):
-        seg = listed[i:i + 5]
-        return sum(x["r_open"] for x in seg) / len(seg) if len(seg) >= 3 else 0.3
+        seg = listed[i:i + H5["window"]]
+        return sum(x["r_open"] for x in seg) / len(seg) if len(seg) >= H5["min_n"] else H5["default"]
 
     hot5 = hot_at(0)
     recent = []
@@ -672,6 +693,7 @@ def main():
              regime_kospi=rp["state"], regime_kosdaq=rq["state"], weak_regime=bool(rq["state"] == "약세장" or rq["crash"]),
              kosdaq_60d=rq["r60"], regime_note=regime_note(rq))
     data["market"], data["recent"], data["items"] = m, recent, items
+    data["rules"] = RULES  # 화면 계산도 같은 규칙을 쓴다
 
     with open(os.path.join(ROOT, "template.html"), encoding="utf8") as f:
         tpl = f.read()

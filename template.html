@@ -358,9 +358,31 @@ nav.tabs button small{display:block;font:600 10.5px var(--f-num);opacity:.8;marg
 <nav class="tabs" aria-label="화면 전환"><div id="tabs"></div></nav>
 
 <script id="data" type="application/json">/*DATA*/</script>
+<script id="calc">
+// 화면과 상관없는 순수 계산. 규칙(R)은 data/rules.json 에서 온다. tests/calc_check.js 가 이 블록만 떼어 파이썬 결과와 비교한다.
+const IPOCalc = (function(){
+  const step = (table,v) => { for(const [t,p] of table){ if(v>=t) return p; } return 0; };
+  function scoreParts(R,it,c,l,o,hot5){
+    const S=R.score, amt=(it.total_shares_offer? it.total_shares_offer*o/1e6 : it.amount_mn)||0;
+    l=l||0;
+    return {'확약률':step(S.lockup,l),'기관경쟁률':step(S.inst_comp,c),
+      '공모가 위치':o>=it.band_hi?S.offer_at_or_above_top:(o<it.band_lo?S.offer_below_low:0),
+      '공모규모':amt<=S.amount_small_max_mn?S.amount_small:(amt>=S.amount_large_min_mn?S.amount_large:0),
+      '시장분위기':hot5>=S.hot_min?S.hot:(hot5<S.cold_below?S.cold:0)};
+  }
+  const sum = p => Object.values(p).reduce((a,b)=>a+b,0);
+  const propMin = (R,weak) => weak?R.subscribe.prop_min_weak:R.subscribe.prop_min_normal;
+  const tier = (R,s,weak) => s>=propMin(R,weak)?'prop':s>=R.subscribe.min_score?'eq':'pass';
+  const took = (R,s) => s!=null && s>=R.subscribe.min_score;
+  const trailPct = (R,weak) => Math.round((weak?R.sell.trail_weak:R.sell.trail_normal)*100);
+  return {step,scoreParts,sum,propMin,tier,took,trailPct};
+})();
+if(typeof module!=='undefined') module.exports=IPOCalc;
+</script>
 <script>
 (function(){
 const B = JSON.parse(document.getElementById('data').textContent);
+const R = B.rules, C = IPOCalc;
 const M = B.market, $ = s => document.querySelector(s), weak = !!M.weak_regime;
 const won = v => v==null||isNaN(v) ? '—' : Math.round(v).toLocaleString('ko-KR');
 const man = v => v==null||isNaN(v) ? '—' : (v>=1e8 ? (v/1e8).toFixed(v%1e8?2:0).replace(/\.?0+$/,'')+'억' : won(v/1e4)+'만');
@@ -379,7 +401,7 @@ const upd = B.updated_at ? new Date(B.updated_at.replace(' ','T')+':00+09:00') :
 const staleH = Math.floor((Date.now()-upd)/36e5);   // 마지막 갱신 후 지난 시간
 const dd = d => Math.round((d-today)/864e5);
 const items = B.items.filter(it=>!(it.listing && D(it.listing)<today));   // 이미 상장이 지난 종목은 숨김
-const TAX0 = 0.0022, FEE0 = 2000;
+const TAX0 = R.cost.sell_tax, FEE0 = R.cost.sub_fee, MIN = R.subscribe.min_score, DL = R.sell.deadline;
 
 // ---------- 저장 ----------
 let S = {cash:3000, loan:7000, rate:5.0, held:{}, ov:{}};
@@ -388,19 +410,15 @@ const save = () => { try{ localStorage.setItem('ipoBoard2',JSON.stringify(S)); }
 
 // ---------- 채점 · 결론 ----------
 const bucketOf = s => s>=9?0:s>=8?1:s>=6?2:s>=5?3:4;
-const PROP_MIN = weak?9:8;
-function scoreParts(it,c,l,o){
-  const amt = (it.total_shares_offer? it.total_shares_offer*o/1e6 : it.amount_mn)||0;
-  return {'확약률':l>=20?4:l>=10?3:l>=5?2:l>=1?1:0,'기관경쟁률':c>=1000?3:c>=500?2:c>=200?1:0,
-    '공모가 위치':o>=it.band_hi?1:(o<it.band_lo?-2:0),'공모규모':amt<=30000?1:(amt>=100000?-1:0),'시장분위기':M.hot5>=0.6?1:(M.hot5<0.2?-1:0)};
-}
-const sumParts = p => Object.values(p).reduce((a,b)=>a+b,0);
+const PROP_MIN = C.propMin(R,weak), TRW = C.trailPct(R,true), TRN = C.trailPct(R,false);
+const scoreParts = (it,c,l,o) => C.scoreParts(R,it,c,l,o,M.hot5);
+const sumParts = C.sum;
 function peerOf(it){
   if(it.score==null) return null;
   const row=B.score_tbl[bucketOf(it.score)]; const useW = weak&&row.weak&&row.weak.n>=8;
   return Object.assign({label:`${row.bucket}점 ${useW?'약세장 ':''}${(useW?row.weak:row.all).n}건`}, useW?row.weak:row.all);
 }
-const tierOfScore = s => s>=PROP_MIN?'prop':s>=6?'eq':'pass';
+const tierOfScore = s => C.tier(R,s,weak);
 const VL = {prop:'균등+비례 청약', eq:'균등만 청약', pass:'패스', wait:'결과 대기'};
 function verdict(it){
   if(it.spac) return {tier:'pass', why:'스팩은 1주 수익 중앙값(약 150원)이 청약수수료보다 작습니다'};
@@ -415,7 +433,7 @@ function verdict(it){
 }
 function sellHow(it){
   if(it.sell_plan && !it.userScored) return it.sell_plan.how;
-  if(it.score!=null && it.score>=6) return weak ? '절반은 동시호가, 절반은 장중 고점 대비 −5% 이탈 시 매도(늦어도 09:30)' : '장중 고점 대비 −3% 이탈 시 매도(늦어도 09:30)';
+  if(C.took(R,it.score)) return weak ? `절반은 동시호가, 절반은 장중 고점 대비 −${TRW}% 이탈 시 매도(늦어도 ${DL})` : `장중 고점 대비 −${TRN}% 이탈 시 매도(늦어도 ${DL})`;
   return '장전 동시호가(08:30~09:00)에 전량 매도';
 }
 function applyOv(){
@@ -480,9 +498,9 @@ function groupOf(it){
 const dlab = d => { const n=dd(d); return n===0?'오늘':n===1?'내일':n>0?'D-'+n:''; };
 function sellSteps(it){
   const o=`<b>${won(it.offer)}원</b>`;
-  if(it.score!=null && it.score>=6) return weak
-    ? [`<b>08:30</b> 받은 주식의 절반을 동시호가 매도로 주문`,`<b>08:50</b> 예상체결가가 공모가 ${o} 이하면 나머지도 전부 동시호가로`,`<b>09:00~</b> 남은 절반은 고점에서 5% 밀리면 매도`,`<b>09:30</b> 남은 주식이 있으면 전부 정리`]
-    : [`<b>08:50</b> 예상체결가가 공모가 ${o} 이하면 전량 동시호가 매도`,`<b>09:00~</b> 고점에서 3% 밀리면 전량 매도`,`<b>09:30</b> 남은 주식이 있으면 전부 정리`];
+  if(C.took(R,it.score)) return weak
+    ? [`<b>08:30</b> 받은 주식의 절반을 동시호가 매도로 주문`,`<b>08:50</b> 예상체결가가 공모가 ${o} 이하면 나머지도 전부 동시호가로`,`<b>09:00~</b> 남은 절반은 고점에서 ${TRW}% 밀리면 매도`,`<b>${DL}</b> 남은 주식이 있으면 전부 정리`]
+    : [`<b>08:50</b> 예상체결가가 공모가 ${o} 이하면 전량 동시호가 매도`,`<b>09:00~</b> 고점에서 ${TRN}% 밀리면 전량 매도`,`<b>${DL}</b> 남은 주식이 있으면 전부 정리`];
   return [`<b>08:30~09:00</b> 동시호가에 전량 매도 주문`,`예상체결가보다 2~3호가 낮게 내면 시초가에 체결됩니다`];
 }
 function heldRow(it,pe,prefix){
@@ -591,7 +609,7 @@ function renderRules(){
   $('#rules').innerHTML = [
     [`6점 이상만 청약한다`,`5점 이하는 지금 같은 급락장에서 첫날 종가 손실이 ${pctp(cr['5점 이하'].loss)}였습니다 (${cr['5점 이하'].n}건). 6점 이상은 약세장에서도 시초가가 공모가 아래로 시작한 적이 없습니다 (${r6.weak.n+B.score_tbl[1].weak.n+B.score_tbl[0].weak.n}건).`],
     [`6~7점은 10주만, ${PROP_MIN}점 이상만 큰돈을 넣는다`,`계좌가 하나라 균등 몫은 10주만 넣어도 같습니다. 비례에 마통을 쓰는 건 나쁜 경우(하위 10%) 수익으로도 이자를 넘길 때뿐입니다. 종목 카드가 자동으로 계산합니다.`],
-    [`상장일 09:30 전에 전부 판다`,`예상 시초가가 공모가 이하면 동시호가에 전량. 아니면 ${weak?'절반은 동시호가, 절반은 고점에서 5% 밀리면':'고점에서 3% 밀리면'} 매도. 종가까지 들고 가면 평균 수익이 ${pct(B.pb_table.find(r=>r.name.startsWith('동시호가')).mean)}에서 ${pct(B.pb_table.find(r=>r.name.startsWith('종가')).mean)}로 줄었습니다.`]
+    [`상장일 09:30 전에 전부 판다`,`예상 시초가가 공모가 이하면 동시호가에 전량. 아니면 ${weak?`절반은 동시호가, 절반은 고점에서 ${TRW}% 밀리면`:`고점에서 ${TRN}% 밀리면`} 매도. 종가까지 들고 가면 평균 수익이 ${pct(B.pb_table.find(r=>r.name.startsWith('동시호가')).mean)}에서 ${pct(B.pb_table.find(r=>r.name.startsWith('종가')).mean)}로 줄었습니다.`]
   ].map(([b,x])=>`<li><div><b>${b}</b><span>${x}</span></div></li>`).join('');
   $('#kpis').innerHTML = [
     [pctp(st.win,1),`승률 · ${st.n}건 중 손실 ${st.loss_n}건`],
@@ -739,7 +757,7 @@ function renderStatic(){
   const HN={A:'시초가',B:'첫날 종가',E:'2일차 시가',F:'5일차',G:'20일차',H:'60일차',I:'120일차',J:'250일차'};
   bars('#holdBars',B.sell_tbl.filter(r=>HN[r.name[0]]&&r.name[1]===' ').map(r=>[HN[r.name[0]],r.median]),v=>pct(v),{color:true});
   $('#regTbl').innerHTML=`<tr><th>코스피 / 코스닥</th><th>건수</th><th>시초가 승률</th><th>시초가 중앙값</th><th>종가 손실률</th></tr>`+B.regime.cross.map(r=>`<tr class="${r.kospi===M.regime_kospi&&r.kosdaq===M.regime_kosdaq?'em':''}"><td>${esc(r.kospi)} / ${esc(r.kosdaq)}</td><td class="n">${r.n}</td><td class="n">${pctp(r.open_win)}</td><td class="n">${pct(r.open_med)}</td><td class="n">${pctp(r.loss)}</td></tr>`).join('');
-  { const tally={}; const rows=B.recent.map(r=>{ const took=r.score!=null&&r.score>=6, win=(r.r_open||0)>0;
+  { const tally={}; const rows=B.recent.map(r=>{ const took=C.took(R,r.score), win=(r.r_open||0)>0;
       const res=took?(win?'수익':'손실'):(win?'수익 놓침':'손실 피함'); tally[res]=(tally[res]||0)+1;
       return `<div><span class="num mute">${esc(r.date)}</span><span>${esc(r.name)}<span class="mute tiny" style="display:block">${r.score??'—'}점 · ${took?'청약':'패스'}</span></span><span class="num ${cls(r.r_open)}">${pct(r.r_open)}</span><span class="num ${cls(r.r_close1)}">${pct(r.r_close1)}</span><span><span class="res-t res-${res.split(' ').pop()}">${res}</span></span></div>`; });
     $('#recent').innerHTML=`<div class="h"><span>상장</span><span>종목 · 보드 판정</span><span>시초가</span><span>종가</span><span>결과</span></div>`+rows.join('');

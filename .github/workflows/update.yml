@@ -11,6 +11,7 @@ on:
       - "tests/**"
       - "template.html"
       - "data/base.json"
+      - "data/rules.json"
       - ".github/workflows/update.yml"
 
 permissions:
