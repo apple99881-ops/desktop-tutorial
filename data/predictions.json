@@ -31,7 +31,7 @@
      "시장분위기": 0,
      "확약률": 0
     },
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -55,7 +55,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -101,7 +101,7 @@
      "시장분위기": 0,
      "확약률": 0
     },
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -140,7 +140,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -164,7 +164,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -194,7 +194,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -240,7 +240,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -265,7 +265,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -297,7 +297,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -339,7 +339,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-20 22:48",
+    "sealed_at": "2026-12-21 01:11",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
