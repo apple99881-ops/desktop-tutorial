@@ -1,0 +1,358 @@
+{
+ "items": {
+  "2341": {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "listing": "2026.12.24",
+   "locked": [
+    "at_sub"
+   ],
+   "market": "코스닥",
+   "name": "제논",
+   "no": "2341",
+   "pre_listing": {
+    "flags": [
+     "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": 65.52,
+    "lockup": 0.0,
+    "offer": 8000.0,
+    "reason": "-1점 (6점 미만)",
+    "retail_comp": 123.88,
+    "retail_comp_pred": 27.2,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": -1,
+    "score_parts": {
+     "공모가 위치": -2,
+     "공모규모": 1,
+     "기관경쟁률": 0,
+     "시장분위기": 0,
+     "확약률": 0
+    },
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "상장 대기",
+    "verdict": "패스",
+    "weak_regime": true
+   },
+   "status": "active",
+   "sub_end": "2026.12.15"
+  },
+  "2348": {
+   "at_sub": {
+    "flags": [
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "씨아이에스케미칼",
+   "no": "2348",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.01.22"
+  },
+  "2353": {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "listing": "2026.12.21",
+   "locked": [
+    "at_sub"
+   ],
+   "market": "코스닥",
+   "name": "인터엑스",
+   "no": "2353",
+   "pre_listing": {
+    "flags": [
+     "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진",
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": 83.81,
+    "lockup": 0.08,
+    "offer": 8000.0,
+    "reason": "-1점 (6점 미만)",
+    "retail_comp": 1.6,
+    "retail_comp_pred": 35.8,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": -1,
+    "score_parts": {
+     "공모가 위치": -2,
+     "공모규모": 1,
+     "기관경쟁률": 0,
+     "시장분위기": 0,
+     "확약률": 0
+    },
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "상장 대기",
+    "verdict": "패스",
+    "weak_regime": true
+   },
+   "status": "active",
+   "sub_end": "2026.12.10"
+  },
+  "2356": {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "listing": "2026.12.22",
+   "locked": [
+    "at_sub"
+   ],
+   "market": "코스닥",
+   "name": "데스틴파워",
+   "no": "2356",
+   "pre_listing": {
+    "flags": [
+     "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": 217.02,
+    "lockup": 1.85,
+    "offer": 6000.0,
+    "reason": "1점 (6점 미만)",
+    "retail_comp": 41.38,
+    "retail_comp_pred": 111.8,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": 1,
+    "score_parts": {
+     "공모가 위치": -2,
+     "공모규모": 1,
+     "기관경쟁률": 1,
+     "시장분위기": 0,
+     "확약률": 1
+    },
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "상장 대기",
+    "verdict": "패스",
+    "weak_regime": true
+   },
+   "status": "active",
+   "sub_end": "2026.12.14"
+  },
+  "2360": {
+   "at_sub": {
+    "flags": [
+     "구주매출 33% — 공모자금 일부가 기존 주주에게 감"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "태석광학",
+   "no": "2360",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.01.19"
+  },
+  "2361": {
+   "at_sub": {
+    "flags": [
+     "구주매출 45% — 공모자금 일부가 기존 주주에게 감"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "이나인페이",
+   "no": "2361",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.01.20"
+  },
+  "2362": {
+   "at_sub": null,
+   "at_sub_missed": true,
+   "listing": "2026.12.23",
+   "locked": [
+    "at_sub"
+   ],
+   "market": "코스닥",
+   "name": "엠디에스코리아",
+   "no": "2362",
+   "pre_listing": {
+    "flags": [
+     "기관 95% 이상이 밴드 상단 이상 가격 제시",
+     "일반청약 경쟁률 1,796:1 — 1,000:1 이상은 종가 손실 7%, 시초가 중앙값 +121%"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": 879.92,
+    "lockup": 1.07,
+    "offer": 11500.0,
+    "reason": "5점 (6점 미만)",
+    "retail_comp": 1795.57,
+    "retail_comp_pred": 555.2,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": 5,
+    "score_parts": {
+     "공모가 위치": 1,
+     "공모규모": 1,
+     "기관경쟁률": 2,
+     "시장분위기": 0,
+     "확약률": 1
+    },
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "상장 대기",
+    "verdict": "패스",
+    "weak_regime": true
+   },
+   "status": "active",
+   "sub_end": "2026.12.15"
+  },
+  "2363": {
+   "at_sub": {
+    "flags": [
+     "상장일 유통가능 약 100% — 물량 부담",
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "피지티",
+   "no": "2363",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.01.27"
+  },
+  "2364": {
+   "at_sub": {
+    "flags": [
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)",
+     "공모규모 1,984억 — 대형은 첫날 상승폭이 작은 경향",
+     "구주매출 45% — 공모자금 일부가 기존 주주에게 감"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "범한메카텍(구.두산메카텍)",
+   "no": "2364",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.01.26"
+  },
+  "2365": {
+   "at_sub": null,
+   "excluded": "스팩는 성적표 대상이 아님",
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "BNK스팩4호",
+   "no": "2365",
+   "pre_listing": null,
+   "status": "excluded",
+   "sub_end": "2027.01.12"
+  },
+  "2366": {
+   "at_sub": {
+    "flags": [
+     "구주매출 26% — 공모자금 일부가 기존 주주에게 감"
+    ],
+    "hot5": 0.4620285714285714,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-20 22:46",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "제이앤티지",
+   "no": "2366",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.01.14"
+  }
+ },
+ "version": 1
+}
