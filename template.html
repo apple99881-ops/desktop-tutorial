@@ -325,6 +325,12 @@ nav.tabs button small{display:block;font:600 10.5px var(--f-num);opacity:.8;marg
 
   <!-- 근거 -->
   <section class="view" id="v-proof" hidden>
+    <section class="panel" id="trackPanel">
+      <div><div class="lab">상장 전에 잠근 판단 · 실제 결과</div><h2>실전 성적표</h2><div class="small mute" id="trackSub"></div></div>
+      <div class="kpis" id="trackKpis"></div>
+      <div class="tiny mute" id="trackNote"></div>
+      <div class="tw"><table id="trackTbl"></table></div>
+    </section>
     <section class="panel">
       <div><div class="lab">내 전략 · 손실 0 우선</div><h2>세 가지만 지킵니다</h2></div>
       <ol class="rules" id="rules"></ol>
@@ -594,6 +600,8 @@ function renderToday(){
   if(waitT.length) h+=`<div class="blk k-wait"><div class="blkh"><h2>결과 기다리는 중</h2><span class="cnt">${waitT.length}</span><span class="hint">공시되면 자동 반영</span></div><div class="panel" style="gap:0;padding:4px 16px">${waitT.map(x=>{const s=D(x.it.sub_start),e=D(x.it.sub_end);
       return `<button type="button" class="wr" data-go="${x.i}" style="${x===waitT[0]?'border-top:0':''}"><span class="tg">${x.ph==='open'?'청약 중':dlab(s)}</span><span class="nm">${esc(x.it.name)}</span><span class="nt">청약 ${md(s)}~${md(e)}</span></button>`;}).join('')}</div>
       <div class="tiny mute">수요예측 결과가 아직 공시되지 않아 청약 여부를 정하지 않았습니다. 먼저 알게 되면 종목을 눌러 직접 채점할 수 있습니다.</div></div>`;
+  const SG=(B.track_record||{})['실패_신호']||{};
+  if(SG['단계']==='주의'||SG['단계']==='재검토') h=`<a class="warnbar" role="alert" href="#proof" style="display:block;text-decoration:none">실전 성적표 실패 신호: ${esc(SG['단계'])} · 청약 ${SG['청약_n']}건 중 손실 ${pctp(SG['손실률'],1)}. 근거 탭에서 확인하세요.</a>`+h;
   $('#todayBlocks').innerHTML=h;
   // 이번 주
   const W=weekEvents(7); let w='', cur=null;
@@ -759,6 +767,26 @@ function bars(el,rows,fmt,opt={}){
   $(el).innerHTML=rows.map(([l,v])=>{ const w=Math.abs(v)/span*100, left=v<0?z-w:z;
     return `<div class="brow" title="${esc(l)}: ${fmt(v)}"><span>${esc(l)}</span><span class="trk">${mn<0?`<u style="left:${z}%"></u>`:''}<i class="${v<0?'neg':''}" style="left:${left}%;width:${Math.max(w,0.6)}%"></i></span><b class="${opt.color?cls(v):''}">${fmt(v)}</b></div>`; }).join('');
 }
+function renderTrack(){
+  const T=B.track_record||{}, S=T['청약_마감_기준']||{}, SG=T['실패_신호']||{}, n=SG['청약_n']||0, WN=R.track_signal.warn_n, CK=T['점검']||{};
+  $('#trackSub').textContent=`청약 마감 때 잠근 판단으로 채점합니다(1주, 시초가 매도, 수수료·세금 차감). 실패 신호: ${SG['단계']||'—'} (${SG['기준']||''})`;
+  $('#trackKpis').innerHTML=[
+    n<WN?[`${n}/${WN}건`,'청약 건수 · 표본 모으는 중']:[pctp(SG['손실률'],1),`청약 ${n}건 중 손실 비율`],
+    [`${won(S['청약_손익합_1주']||0)}원`,'청약 1주 누적 손익'],
+    [S['청약_최악_1주']!=null?`${won(S['청약_최악_1주'])}원`:'—','가장 크게 잃은 한 번'],
+    [`${S['패스_손실피함']||0} / ${S['패스_이익놓침']||0}`,'패스한 종목: 손실 피함 / 이익 놓침']
+  ].map(([v,x])=>`<div class="kpi"><div class="v">${v}</div><div class="s">${x}</div></div>`).join('');
+  $('#trackNote').textContent=`봉인 놓침 ${S['봉인_놓침']||0}건 · 시초가만 나온 종목 ${T['시초가만']||0}건 · 성적표 제외(스팩·리츠·코넥스) ${T['봉인_제외']||0}건 · 다음 점검: 청약 ${CK['다음_점검_청약_n']||30}건째(${CK['주기_청약_n']||30}건마다 규칙 재점검). 아래 '최근 상장 12건'은 상장 뒤 다시 채점한 값이라 이 성적표와 다릅니다.`;
+  const L=B.seal_list||[], tookV=v=>v==='균등만 청약'||v==='균등+비례 청약';
+  const tag=r=>{ if(r.status==='withdrawn') return `<span class="res-t res-피함">철회</span>`;
+    if(r.state!=='final') return `<span class="res-t res-피함">${r.state==='open_only'?'시초가만':'결과 대기'}</span>`;
+    const win=(r.net_open_1sh||0)>0, t=tookV(r.at_sub);
+    if(!r.at_sub) return `<span class="res-t res-피함">봉인 놓침</span>`;
+    return t?(win?`<span class="res-t res-수익">청약·이익</span>`:`<span class="res-t res-손실">청약·손실</span>`):(win?`<span class="res-t res-놓침">패스·이익 놓침</span>`:`<span class="res-t res-피함">패스·손실 피함</span>`); };
+  $('#trackTbl').innerHTML = L.length
+    ? `<tr><th>종목</th><th>상장일</th><th>청약 마감 판단</th><th>시초가 · 1주 손익</th><th>결과</th></tr>`+L.map(r=>`<tr><td>${esc(r.name||r.no)}</td><td class="n">${esc((r.listing||'').slice(5)||'—')}</td><td>${r.at_sub?esc(r.at_sub)+(r.at_sub_score!=null?` <span class="mute tiny">${r.at_sub_score}점</span>`:''):'<span class="mute">놓침</span>'}</td><td class="n ${cls(r.net_open_1sh)}">${r.r_open!=null?`${pct(r.r_open)} · ${won(r.net_open_1sh)}원`:'—'}</td><td>${tag(r)}</td></tr>`).join('')
+    : `<tr><td class="mute">아직 봉인된 종목이 없습니다.</td></tr>`;
+}
 function renderStatic(){
   $('#pbNote').textContent=`공모가 대비 · 분봉 ${B.pb_sub.split('·')[1].trim()} · 트레일링은 보수 체결 비교용. 색칠한 줄이 이 보드가 쓰는 방법입니다.`;
   $('#holdNote').textContent=`보유기간별 수익률 중앙값 (공모가 대비, 현행 제도 ${Math.round(B.sell_tbl[0].n)}건)`;
@@ -809,7 +837,7 @@ $('#setCash').value=S.cash; $('#setLoan').value=S.loan; $('#setRate').value=S.ra
 [['#setCash','cash'],['#setLoan','loan'],['#setRate','rate']].forEach(([s,k])=>$(s).addEventListener('input',()=>{ S[k]=Math.max(0,+$(s).value||0); save(); renderToday(); renderCards(); fillCalc(true); calc(); }));
 
 function renderAll(){ renderMkt(); renderToday(); renderRules(); renderCards(); fillStockSel(); fillCalc(); calc(); fillScoreSel(); renderTabs(); }
-applyOv(); renderStatic(); renderAll(); resetScorer(); runScore();
+applyOv(); renderStatic(); renderTrack(); renderAll(); resetScorer(); runScore();
 
 // ---------- 지금 갱신 버튼 (github.io 에서만) ----------
 // 공개 페이지라 토큰을 페이지에 넣지 않는다. 사용자가 자기 기기에 한 번 등록한 토큰으로만 GitHub 실행을 요청한다.
