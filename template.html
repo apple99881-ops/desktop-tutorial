@@ -611,9 +611,12 @@ function weekEvents(H){
 }
 
 function renderRules(){
-  const DO=B.dayone, st=DO.strategy, sk=DO.skipped, r6=B.score_tbl[2], cr=B.regime.crash;
+  const DO=B.dayone, st=DO.strategy, sk=DO.skipped;
+  // 약세 통계: 점수표의 약세 칸(rules.json regime 기준, 현행 제도, 청약 마감 시점)을 건수로 가중해 합친다
+  const agg=(rows,k)=>{const w=rows.map(r=>r.weak||{}).filter(x=>x.n); const n=w.reduce((a,x)=>a+x.n,0); return {n, v:n?w.reduce((a,x)=>a+x.n*(x[k]??0),0)/n:null};};
+  const T=B.score_tbl, lowL=agg(T.slice(3),'close_loss'), hiW=agg(T.slice(0,3),'open_win');
   $('#rules').innerHTML = [
-    [`${MIN}점 이상만 청약한다`,`5점 이하는 ${M.kosdaq_crash?'지금 같은 ':''}급락장(코스닥 20일 −10% 이하)에서 첫날 종가 손실이 ${pctp(cr['5점 이하'].loss)}였습니다 (${cr['5점 이하'].n}건). 6점 이상은 코스닥 20일 −8% 이하 구간에서도 시초가가 공모가 아래로 시작한 적이 없습니다 (2019년 이후 ${r6.weak.n+B.score_tbl[1].weak.n+B.score_tbl[0].weak.n}건).`],
+    [`${MIN}점 이상만 청약한다`,`5점 이하는 ${weak?'지금 같은 ':''}약세장(코스닥 120일선 아래이고 60일 하락, 또는 20일 −10% 이하)에서 첫날 종가 손실이 ${pctp(lowL.v)}였습니다 (현행 제도 ${lowL.n}건). 6점 이상은 같은 약세장에서 시초가 승률 ${pctp(hiW.v)}입니다 (${hiW.n}건).`],
     [`${MIN}~${PROP_MIN-1}점은 ${R.subscribe.eq_shares}주만, ${PROP_MIN}점 이상만 큰돈을 넣는다`,`계좌가 하나라 균등 몫은 10주만 넣어도 같습니다. 비례에 마통을 쓰는 건 나쁜 경우(하위 10%) 수익으로도 이자를 넘길 때뿐입니다. 종목 카드가 자동으로 계산합니다.`],
     [`상장일 09:30 전에 전부 판다`,`예상 시초가가 공모가 이하면 동시호가에 전량. 아니면 ${weak?`절반은 동시호가, 절반은 고점에서 ${TRW}% 밀리면`:`고점에서 ${TRN}% 밀리면`} 매도. 종가까지 들고 가면 평균 수익이 ${pct(B.pb_table.find(r=>r.name.startsWith('동시호가')).mean)}에서 ${pct(B.pb_table.find(r=>r.name.startsWith('종가')).mean)}로 줄었습니다.`]
   ].map(([b,x])=>`<li><div><b>${b}</b><span>${x}</span></div></li>`).join('');
@@ -754,7 +757,7 @@ function renderStatic(){
   $('#pbTable').innerHTML=`<tr><th>방법</th><th>평균</th><th>중앙값</th><th>승률</th><th>나쁜 경우</th></tr>`+B.pb_table.map(r=>`<tr class="${use(r.name)?'em':''}"><td>${esc(r.name)}</td><td class="n">${pct(r.mean)}</td><td class="n">${pct(r.median)}</td><td class="n">${pctp(r.win)}</td><td class="n ${cls(r.p10)}">${pct(r.p10,1)}</td></tr>`).join('');
   const IB=B.intra_b, cols=[['open','동시호가'],['half','절반+−5%'],['trail3','−3% 추적'],['close','종가 보유']];
   $('#intraTbl').innerHTML=`<tr><th>점수대</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr>`+['8+','6-7','≤5'].map(k=>`<tr><td>${k}점 <span class="mute tiny">${IB[k].n}건</span></td>${cols.map(([c])=>`<td class="n">${pct(IB[k][c].mean)} / ${pctp(IB[k][c].win)}</td>`).join('')}</tr>`).join('');
-  $('#scSub').textContent=`현행 제도(2023.6~) ${B.sample.B}건. 괄호 안은 약세장만 따로 본 값입니다.`;
+  $('#scSub').textContent=`현행 제도(2023.6~) ${B.sample.B}건, 청약 마감 시점 점수 기준(통계 ${esc(B.stats_asof)}). 괄호 안은 약세장만 따로 본 값입니다.`;
   $('#scoreTbl').innerHTML=`<tr><th>점수</th><th>건수</th><th>시초가 승률</th><th>시초가 중앙값</th><th>나쁜 경우</th><th>종가 승률</th></tr>`+B.score_tbl.map((r,k)=>{const a=r.all,w=r.weak||{};
     return `<tr class="${k<3?'em':''}"><td>${esc(r.bucket)}점 <span class="mute tiny">${k<=(PROP_MIN===9?0:1)?'비례':k<3?'균등':'패스'}</span></td><td class="n">${a.n} (${w.n??'—'})</td><td class="n">${pctp(a.open_win)} (${pctp(w.open_win)})</td><td class="n">${pct(a.open_med)} (${pct(w.open_med)})</td><td class="n ${cls(a.open_p10)}">${pct(a.open_p10)}</td><td class="n">${pctp(a.close_win)} (${pctp(w.close_win)})</td></tr>`;}).join('');
   const DO=B.dayone;

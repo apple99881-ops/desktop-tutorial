@@ -139,7 +139,7 @@ class BaseStats(unittest.TestCase):
 
 class Wording(unittest.TestCase):
     """정정한 사실 오류·지시형 문구가 되살아나지 않는지."""
-    BANNED = ["08:59", "약 150원", "마통을 써도 됩니다", "현금까지만 넣으세요", "이 종목은 패스입니다", "AUC 0.88, 시초가 +50% 예측 AUC 0.92"]
+    BANNED = ["08:59", "약 150원", "아래로 시작한 적이 없습니다", "20일 −8% 이하 구간", "B.regime.crash", "마통을 써도 됩니다", "현금까지만 넣으세요", "이 종목은 패스입니다", "AUC 0.88, 시초가 +50% 예측 AUC 0.92"]
 
     def test_banned_phrases_absent(self):
         for f in ("template.html", "data/base.json"):
