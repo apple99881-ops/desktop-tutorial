@@ -95,5 +95,11 @@
   "warn_loss_rate": 0.15,
   "review_n": 30,
   "review_loss_rate": 0.1
+ },
+ "money": {
+  "_설명": "비례·마통 판단(T004). 약세장(청약 마감 시점) 마통 금지, 일반청약 경쟁률이 실제로 나오기 전에는 카드 자동 판단 보류(계산기에 직접 넣으면 판단), 환불일을 모르면 이자 일수 4일.",
+  "loan_in_weak": false,
+  "loan_needs_actual_comp": true,
+  "loan_days_default": 4
  }
 }

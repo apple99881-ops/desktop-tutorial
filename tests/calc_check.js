@@ -40,5 +40,11 @@ edge.forEach(([got, want], k) => { if (got !== want) bad.push(`확약률 문턱 
 // 시장분위기 값이 없으면(null) 0점(파이썬 score_parts 와 같음)
 { const it0 = { amount_mn: 50000, band_lo: 10000, band_hi: 12000 };
   if (C.scoreParts(R, it0, 900, 12, 12000, null)['시장분위기'] !== 0) bad.push('hot5 null 이 0점이 아님'); }
+// 마통 판단(rules.json money)
+{ const L = (o) => C.loanDecision(R, o).code;
+  if (L({ weak: true, p10: 1, be: 0.1, actualComp: true }) !== 'weak') bad.push('약세장 마통 금지 실패');
+  if (L({ weak: false, p10: 1, be: 0.1, actualComp: false }) !== 'hold') bad.push('실경쟁률 전 보류 실패');
+  if (L({ weak: false, p10: 0.3, be: 0.1, actualComp: true }) !== 'ok') bad.push('마통 허용 실패');
+  if (L({ weak: false, p10: 0.05, be: 0.1, actualComp: true }) !== 'low') bad.push('손익분기 미달 판정 실패'); }
 console.log(JSON.stringify({ checked_items: n, recent: B.recent.length, bad }));
 process.exit(bad.length ? 1 : 0);

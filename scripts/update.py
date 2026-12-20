@@ -590,7 +590,7 @@ def write_board_json(data, today):
                "직전5건_시초가_평균": pct_s(m["hot5"]),
                "최근_첫날종가_공모가_아래": f"{m['recent_below_offer_close']}/{m['recent_n']}건"},
         "전략": {"청약": f"{mn}점 이상만. {mn}~{sub['prop_min_normal'] - 1}점은 균등 최소({sub['eq_shares']}주)만",
-               "비례": f"{prop_min}점 이상, 마통은 나쁜 경우(하위 10%) 수익으로 이자를 넘길 때만",
+               "비례": f"{prop_min}점 이상. 마통은 약세장 금지, 일반청약 경쟁률 확정 전 보류, 그 외 나쁜 경우(하위 10%) 수익으로 이자를 넘길 때만",
                "매도": f"상장일 장전 동시호가에 전량(시초가 단일가). 미체결분은 {sell['deadline']} 전 정리. 트레일링 없음",
                "점수": f"확약률 0~{S['lockup'][0][1]} + 기관경쟁률 0~{S['inst_comp'][0][1]} + 공모가 위치 {S['offer_below_low']}~{S['offer_at_or_above_top']}"
                      f" + 공모규모 {S['amount_large']}~{S['amount_small']} + 직전 {RULES['hot5']['window']}건 분위기 {S['cold']}~{S['hot']} (최대 {S['max']}점)",

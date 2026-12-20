@@ -2321,6 +2321,12 @@
    "min_n": 3,
    "window": 5
   },
+  "money": {
+   "_설명": "비례·마통 판단(T004). 약세장(청약 마감 시점) 마통 금지, 일반청약 경쟁률이 실제로 나오기 전에는 카드 자동 판단 보류(계산기에 직접 넣으면 판단), 환불일을 모르면 이자 일수 4일.",
+   "loan_days_default": 4,
+   "loan_in_weak": false,
+   "loan_needs_actual_comp": true
+  },
   "regime": {
    "_설명": "약세장 단일 기준(T003 GU3=D2). 보드·화면·연구 통계(ipo/export_base.py)가 함께 읽는다. 코스닥 지수만 쓴다.",
    "crash_days": 20,
