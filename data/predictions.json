@@ -14,13 +14,13 @@
     "flags": [
      "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": 65.52,
     "lockup": 0.0,
     "offer": 8000.0,
     "reason": "-1점 (6점 미만)",
     "retail_comp": 123.88,
-    "retail_comp_pred": 27.2,
+    "retail_comp_pred": 28.3,
     "rules_hash": "ae07d98c4b36",
     "rules_version": 4,
     "score": -1,
@@ -31,7 +31,7 @@
      "시장분위기": 0,
      "확약률": 0
     },
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -44,7 +44,7 @@
     "flags": [
      "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": null,
     "lockup": null,
     "offer": null,
@@ -55,7 +55,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -135,13 +135,13 @@
     "flags": [
      "공모가가 희망가 하단 아래로 확정 — 기관 수요 부진"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": 217.02,
     "lockup": 1.85,
     "offer": 6000.0,
     "reason": "1점 (6점 미만)",
     "retail_comp": 41.38,
-    "retail_comp_pred": 111.8,
+    "retail_comp_pred": 116.7,
     "rules_hash": "ae07d98c4b36",
     "rules_version": 4,
     "score": 1,
@@ -152,7 +152,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -165,7 +165,7 @@
     "flags": [
      "구주매출 33% — 공모자금 일부가 기존 주주에게 감"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": null,
     "lockup": null,
     "offer": null,
@@ -176,7 +176,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -195,7 +195,7 @@
     "flags": [
      "구주매출 45% — 공모자금 일부가 기존 주주에게 감"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": null,
     "lockup": null,
     "offer": null,
@@ -206,7 +206,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -235,13 +235,13 @@
      "기관 95% 이상이 밴드 상단 이상 가격 제시",
      "일반청약 경쟁률 1,796:1 — 1,000:1 이상은 종가 손실 7%, 시초가 중앙값 +121%"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": 879.92,
     "lockup": 1.07,
     "offer": 11500.0,
     "reason": "5점 (6점 미만)",
     "retail_comp": 1795.57,
-    "retail_comp_pred": 555.2,
+    "retail_comp_pred": 579.3,
     "rules_hash": "ae07d98c4b36",
     "rules_version": 4,
     "score": 5,
@@ -252,7 +252,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -266,7 +266,7 @@
      "상장일 유통가능 약 100% — 물량 부담",
      "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": null,
     "lockup": null,
     "offer": null,
@@ -277,7 +277,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -298,7 +298,7 @@
      "공모규모 1,984억 — 대형은 첫날 상승폭이 작은 경향",
      "구주매출 45% — 공모자금 일부가 기존 주주에게 감"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": null,
     "lockup": null,
     "offer": null,
@@ -309,7 +309,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -340,7 +340,7 @@
     "flags": [
      "구주매출 26% — 공모자금 일부가 기존 주주에게 감"
     ],
-    "hot5": 0.4620285714285714,
+    "hot5": 0.5490899749373434,
     "inst_comp": null,
     "lockup": null,
     "offer": null,
@@ -351,7 +351,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 16:18",
+    "sealed_at": "2026-12-22 02:56",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
