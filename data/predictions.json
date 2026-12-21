@@ -31,7 +31,7 @@
      "시장분위기": 0,
      "확약률": 0
     },
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -55,7 +55,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -110,13 +110,13 @@
    "pre_listing_missed": false,
    "result": {
     "listing": "2026-12-21",
-    "net_close_1sh": null,
+    "net_close_1sh": 2652.1,
     "net_open_1sh": 7661.1,
     "offer": 8000.0,
-    "r_close1": null,
+    "r_close1": 0.585,
     "r_open": 1.2125,
-    "recorded_at": "2026-12-21 09:25",
-    "state": "open_only"
+    "recorded_at": "2026-12-21 16:18",
+    "state": "final"
    },
    "status": "active",
    "sub_end": "2026.12.10"
@@ -152,7 +152,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -176,7 +176,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -206,7 +206,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -252,7 +252,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -277,7 +277,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -309,7 +309,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -351,7 +351,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-21 09:25",
+    "sealed_at": "2026-12-21 16:18",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
