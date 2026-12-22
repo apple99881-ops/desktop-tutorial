@@ -31,7 +31,7 @@
      "시장분위기": 0,
      "확약률": 0
     },
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -55,7 +55,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -161,13 +161,13 @@
    "pre_listing_missed": false,
    "result": {
     "listing": "2026-12-22",
-    "net_close_1sh": null,
+    "net_close_1sh": 650.9,
     "net_open_1sh": 9271.9,
     "offer": 6000.0,
-    "r_close1": null,
+    "r_close1": 0.445,
     "r_open": 1.885,
-    "recorded_at": "2026-12-22 11:41",
-    "state": "open_only"
+    "recorded_at": "2026-12-22 19:20",
+    "state": "final"
    },
    "status": "active",
    "sub_end": "2026.12.14"
@@ -188,7 +188,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -218,7 +218,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -264,7 +264,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -289,7 +289,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -321,7 +321,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -350,6 +350,7 @@
   "2366": {
    "at_sub": {
     "flags": [
+     "공모가 기준 PER 50배 — 고평가 의심",
      "구주매출 26% — 공모자금 일부가 기존 주주에게 감"
     ],
     "hot5": 0.5490899749373434,
@@ -363,7 +364,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -393,7 +394,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 11:41",
+    "sealed_at": "2026-12-22 19:20",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
