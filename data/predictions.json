@@ -31,7 +31,7 @@
      "시장분위기": 0,
      "확약률": 0
     },
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -55,7 +55,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -126,7 +126,8 @@
    "at_sub_missed": true,
    "listing": "2026.12.22",
    "locked": [
-    "at_sub"
+    "at_sub",
+    "pre_listing"
    ],
    "market": "코스닥",
    "name": "데스틴파워",
@@ -157,6 +158,17 @@
     "verdict": "패스",
     "weak_regime": true
    },
+   "pre_listing_missed": false,
+   "result": {
+    "listing": "2026-12-22",
+    "net_close_1sh": null,
+    "net_open_1sh": 9271.9,
+    "offer": 6000.0,
+    "r_close1": null,
+    "r_open": 1.885,
+    "recorded_at": "2026-12-22 11:41",
+    "state": "open_only"
+   },
    "status": "active",
    "sub_end": "2026.12.14"
   },
@@ -176,7 +188,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -206,7 +218,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -252,7 +264,7 @@
      "시장분위기": 0,
      "확약률": 1
     },
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -277,7 +289,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -309,7 +321,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -351,7 +363,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-22 02:56",
+    "sealed_at": "2026-12-22 11:41",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -364,6 +376,36 @@
    "pre_listing": null,
    "status": "active",
    "sub_end": "2027.01.14"
+  },
+  "2367": {
+   "at_sub": {
+    "flags": [
+     "직전 사업연도 순손실 — 현행 제도에서 적자는 시초가 중앙값 +55% (흑자 +74%), 종가 손실 31% (흑자 21%)"
+    ],
+    "hot5": 0.5490899749373434,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-22 11:41",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "바이다",
+   "no": "2367",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.02.03"
   }
  },
  "version": 1
