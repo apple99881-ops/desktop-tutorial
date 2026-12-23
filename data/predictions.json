@@ -31,7 +31,7 @@
      "시장분위기": 1,
      "확약률": 0
     },
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "상장 대기",
     "verdict": "패스",
     "weak_regime": true
@@ -55,7 +55,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -188,7 +188,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -218,7 +218,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -237,7 +237,8 @@
    "at_sub_missed": true,
    "listing": "2026.12.23",
    "locked": [
-    "at_sub"
+    "at_sub",
+    "pre_listing"
    ],
    "market": "코스닥",
    "name": "엠디에스코리아",
@@ -269,6 +270,17 @@
     "verdict": "균등만 청약",
     "weak_regime": true
    },
+   "pre_listing_missed": false,
+   "result": {
+    "listing": "2026-12-23",
+    "net_close_1sh": null,
+    "net_open_1sh": 9948.3,
+    "offer": 11500.0,
+    "r_close1": null,
+    "r_open": 1.043478,
+    "recorded_at": "2026-12-23 10:26",
+    "state": "open_only"
+   },
    "status": "active",
    "sub_end": "2026.12.15"
   },
@@ -289,7 +301,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -321,7 +333,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -364,7 +376,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -394,7 +406,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-23 02:59",
+    "sealed_at": "2026-12-23 10:26",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
