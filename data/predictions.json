@@ -40,13 +40,13 @@
    "pre_listing_missed": false,
    "result": {
     "listing": "2026-12-24",
-    "net_close_1sh": null,
+    "net_close_1sh": 12799.7,
     "net_open_1sh": 15244.3,
     "offer": 8000.0,
-    "r_close1": null,
+    "r_close1": 1.85625,
     "r_open": 2.1625,
-    "recorded_at": "2026-12-24 10:30",
-    "state": "open_only"
+    "recorded_at": "2026-12-24 17:55",
+    "state": "final"
    },
    "status": "active",
    "sub_end": "2026.12.15"
@@ -67,7 +67,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -200,7 +200,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -230,7 +230,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -313,7 +313,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -345,7 +345,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -388,7 +388,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -418,7 +418,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -450,7 +450,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 10:30",
+    "sealed_at": "2026-12-24 17:55",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
