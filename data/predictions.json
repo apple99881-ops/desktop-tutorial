@@ -5,7 +5,8 @@
    "at_sub_missed": true,
    "listing": "2026.12.24",
    "locked": [
-    "at_sub"
+    "at_sub",
+    "pre_listing"
    ],
    "market": "코스닥",
    "name": "제논",
@@ -36,6 +37,17 @@
     "verdict": "패스",
     "weak_regime": true
    },
+   "pre_listing_missed": false,
+   "result": {
+    "listing": "2026-12-24",
+    "net_close_1sh": null,
+    "net_open_1sh": 15244.3,
+    "offer": 8000.0,
+    "r_close1": null,
+    "r_open": 2.1625,
+    "recorded_at": "2026-12-24 10:30",
+    "state": "open_only"
+   },
    "status": "active",
    "sub_end": "2026.12.15"
   },
@@ -55,7 +67,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 01:40",
+    "sealed_at": "2026-12-24 10:30",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -188,7 +200,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 01:40",
+    "sealed_at": "2026-12-24 10:30",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -218,7 +230,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 01:40",
+    "sealed_at": "2026-12-24 10:30",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -301,7 +313,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 01:40",
+    "sealed_at": "2026-12-24 10:30",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -333,7 +345,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 01:40",
+    "sealed_at": "2026-12-24 10:30",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -376,7 +388,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 01:40",
+    "sealed_at": "2026-12-24 10:30",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -406,7 +418,7 @@
     "rules_version": 4,
     "score": null,
     "score_parts": null,
-    "sealed_at": "2026-12-24 01:40",
+    "sealed_at": "2026-12-24 10:30",
     "stage": "수요예측 대기",
     "verdict": "결과 대기",
     "weak_regime": true
@@ -419,6 +431,38 @@
    "pre_listing": null,
    "status": "active",
    "sub_end": "2027.02.03"
+  },
+  "2368": {
+   "at_sub": {
+    "flags": [
+     "공모규모 1,232억 — 대형은 첫날 상승폭이 작은 경향",
+     "공모가 3만원 이상 — 과거 손실 확률 상승 구간",
+     "구주매출 55% — 공모자금 일부가 기존 주주에게 감"
+    ],
+    "hot5": 1.2174623188405795,
+    "inst_comp": null,
+    "lockup": null,
+    "offer": null,
+    "reason": "수요예측 결과 공시 전",
+    "retail_comp": null,
+    "retail_comp_pred": null,
+    "rules_hash": "ae07d98c4b36",
+    "rules_version": 4,
+    "score": null,
+    "score_parts": null,
+    "sealed_at": "2026-12-24 10:30",
+    "stage": "수요예측 대기",
+    "verdict": "결과 대기",
+    "weak_regime": true
+   },
+   "listing": null,
+   "locked": [],
+   "market": "코스닥",
+   "name": "비앤비코리아",
+   "no": "2368",
+   "pre_listing": null,
+   "status": "active",
+   "sub_end": "2027.01.22"
   }
  },
  "version": 1
